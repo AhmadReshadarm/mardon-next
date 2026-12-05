@@ -111,7 +111,7 @@ const ManageProductForm = ({
           parameter: parameter,
           value: parameterProduct?.value,
         };
-      })!,
+      }) || [],
     );
 
     return () => {

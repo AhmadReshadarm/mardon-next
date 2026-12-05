@@ -55,10 +55,12 @@ const handleDataConvertation = (
   const newForm = { ...form };
   newForm.price = Number.parseInt(newForm.price, 10);
   newForm.available && (newForm.available = JSON.parse(newForm.available));
-  newForm.parameterProducts = parameterProducts.map((parameterProduct) => ({
-    parameterId: parameterProduct.parameter?.id,
-    value: parameterProduct.value,
-  }));
+  newForm.parameterProducts = (parameterProducts || []).map(
+    (parameterProduct) => ({
+      parameterId: parameterProduct.parameter?.id,
+      value: parameterProduct.value,
+    }),
+  );
 
   const productVariants: any[] = [];
 
@@ -131,6 +133,123 @@ const checkForNoImageInVariant = (productVariants: ProductVariant[]) => {
   return { isEmpty, emptyVariant };
 };
 
+// 👇 Scroll to element + red outline highlight
+const scrollAndHighlightElement = (element: HTMLElement | null) => {
+  if (!element || typeof window === 'undefined') return;
+
+  element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  const prevOutline = element.style.outline;
+  const prevBorderRadius = element.style.borderRadius;
+  const prevTransition = element.style.transition;
+
+  element.style.outline = '2px solid #ff4d4f';
+  element.style.borderRadius = '4px';
+  element.style.transition = 'outline 0.3s ease';
+
+  setTimeout(() => {
+    element.style.outline = prevOutline;
+    element.style.borderRadius = prevBorderRadius;
+    element.style.transition = prevTransition;
+  }, 3000);
+};
+
+// 👇 Scroll to a form field by its name (wraps the .ant-form-item)
+const scrollToField = (fieldName: string) => {
+  if (typeof window === 'undefined') return;
+
+  const selectors = [`[id="${fieldName}"]`, `[id="id_${fieldName}"]`];
+  for (const selector of selectors) {
+    const input = document.querySelector(selector) as HTMLElement | null;
+    if (input) {
+      const formItem = input.closest('.ant-form-item') as HTMLElement | null;
+      if (formItem) {
+        scrollAndHighlightElement(formItem);
+        return;
+      }
+    }
+  }
+};
+
+// 👇 Scroll to a variant's form section and outline every one of its fields
+const scrollToVariant = (variantUIId: number) => {
+  if (typeof window === 'undefined') return;
+
+  const inputs = document.querySelectorAll(`[id$="[${variantUIId}]"]`);
+  if (!inputs.length) return;
+
+  const formItems = new Set<HTMLElement>();
+  inputs.forEach((input) => {
+    const item = (input as HTMLElement).closest(
+      '.ant-form-item',
+    ) as HTMLElement | null;
+    if (item) formItems.add(item);
+  });
+
+  const first = Array.from(formItems)[0];
+  if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  formItems.forEach((item) => {
+    item.style.outline = '2px solid #ff4d4f';
+    item.style.borderRadius = '4px';
+    setTimeout(() => {
+      item.style.outline = '';
+      item.style.borderRadius = '';
+    }, 3000);
+  });
+};
+
+//    Returns an error message string when invalid, or null when valid.
+const validateProductTitle = (
+  title: string,
+  productVariants: ProductVariant[],
+): string | null => {
+  const productTitle = (title || '').trim();
+
+  // 1) Max 70 characters (always enforced)
+  if (productTitle.length > 70) {
+    return `Название товара не должно превышать 70 символов (сейчас: ${productTitle.length})`;
+  }
+
+  // 2) Suffix check — ONLY when at least one variant has a real artical.
+  //    If every variant's artical is "-" (or empty), the title is free-form
+  //    and the user can just write the product name, no (… | …) suffix.
+  const allArticals = productVariants.map((v) => (v.artical || '').trim());
+  const hasRealArtical = allArticals.some((a) => a !== '-' && a !== '');
+
+  if (!hasRealArtical) return null;
+
+  // CODE = letters (Latin AND/OR Cyrillic) + hyphen + digits
+  //        e.g. ST-4884, Д-790, K-130, C-16, С-22
+  //        "-" is allowed as a placeholder for a variant without artical.
+  //        Accepts regular hyphen "-" and non-breaking hyphen "‑" (U+2011).
+  const codeSuffixMatch = productTitle.match(/\(([^()]*)\)$/);
+  const titleCodes = codeSuffixMatch
+    ? codeSuffixMatch[1]
+        .split('|')
+        .map((code) => code.trim())
+        .filter(Boolean)
+    : [];
+
+  const isValidCode = (code: string) =>
+    code === '-' || /^[A-Za-zА-Яа-яЁё]+[-‑]\d+$/.test(code);
+
+  if (
+    !codeSuffixMatch ||
+    !titleCodes.length ||
+    !titleCodes.every(isValidCode)
+  ) {
+    return 'Название товара должно заканчиваться на (Артикул) или (Артикул | Артикул), например: (ST-4884), (Д-790 | Д-791), (K-130), (C-16 | С-22), или (-) если артикула нет';
+  }
+
+  // 3) Number of codes in the title must match number of variants
+  if (titleCodes.length !== productVariants.length) {
+    return `Количество артикулов в названии (${titleCodes.length}) должно совпадать с количеством вариантов товара (${productVariants.length})`;
+  }
+
+  return null;
+};
+
 const handleFormSubmitProduct =
   (
     router: NextRouter,
@@ -144,6 +263,11 @@ const handleFormSubmitProduct =
   async (form) => {
     // form.desc = desc;
 
+    if (!form[ManageProductFields.Category]) {
+      scrollToField(ManageProductFields.Category);
+      openErrorNotification('Выберите категорию товара');
+      return;
+    }
     const convertedForm = handleDataConvertation(
       form,
       imagesMap,
@@ -152,33 +276,88 @@ const handleFormSubmitProduct =
       variantsUIArray,
     );
 
-    if (checkForNoImageInVariant(convertedForm.productVariants).isEmpty) {
-      openErrorNotification(
-        `Загрузите изображение или выберите его из базы данных. артикул товар ${
-          checkForNoImageInVariant(convertedForm.productVariants).emptyVariant
-            .artical
-        }`,
-      );
+    const titleError = validateProductTitle(
+      form[ManageProductFields.Name],
+      convertedForm.productVariants,
+    );
+    if (titleError) {
+      scrollToField(ManageProductFields.Name);
+      openErrorNotification(titleError);
       return;
     }
 
     if (hasWhiteSpace(form.url)) {
+      scrollToField(ManageProductFields.Url);
       openErrorNotification(
         'В URL-адресе не допускается использование пробелов.',
       );
       return;
     }
+
+    const keywords =
+      form[ManageProductFields.Keywords]
+        ?.split(',')
+        .map((keyword: string) => keyword.trim())
+        .filter(Boolean) || [];
+
+    if (keywords.length < 10) {
+      scrollToField(ManageProductFields.Keywords);
+      openErrorNotification(
+        'Введите не менее 10 ключевых слов, разделенных запятой',
+      );
+      return;
+    }
+
+    if (!form[ManageProductFields.Tags]?.length) {
+      scrollToField(ManageProductFields.Tags);
+      openErrorNotification('Выберите хотя бы один тег');
+      return;
+    }
+
     if (convertedForm.productVariants.length == 0) {
+      if (typeof window !== 'undefined') {
+        const addBtn = Array.from(document.querySelectorAll('button')).find(
+          (btn) => btn.textContent?.includes('Добавить вариант'),
+        ) as HTMLElement | undefined;
+        scrollAndHighlightElement(addBtn || null);
+      }
       openErrorNotification('Установить вариант товара');
       return;
     }
+
+    const noImageCheck = checkForNoImageInVariant(
+      convertedForm.productVariants,
+    );
+    if (noImageCheck.isEmpty) {
+      const emptyIndex = convertedForm.productVariants.indexOf(
+        noImageCheck.emptyVariant,
+      );
+      const uiVariantId = variantsUIArray[emptyIndex]?.id;
+      if (uiVariantId !== undefined) scrollToVariant(uiVariantId);
+
+      openErrorNotification(
+        `Загрузите изображение или выберите его из базы данных. артикул товар ${noImageCheck.emptyVariant.artical}`,
+      );
+      return;
+    }
+
     if (convertedForm.productVariants[0].price == undefined) {
+      if (variantsUIArray[0]?.id !== undefined) {
+        scrollToField(`${ManageProductFields.Price}[${variantsUIArray[0].id}]`);
+      }
       openErrorNotification('Установить цену товара');
       return;
     }
-    if (
-      checkForEmptyColorFieldInVariant(convertedForm.productVariants).isEmpty
-    ) {
+
+    const noColorCheck = checkForEmptyColorFieldInVariant(
+      convertedForm.productVariants,
+    );
+    if (noColorCheck.isEmpty) {
+      const emptyIndex = convertedForm.productVariants.indexOf(
+        noColorCheck.emptyVariant,
+      );
+      const uiVariantId = variantsUIArray[emptyIndex]?.id;
+      if (uiVariantId !== undefined) scrollToVariant(uiVariantId);
       openErrorNotification(
         `Выберите цвет для ${
           checkForEmptyColorFieldInVariant(convertedForm.productVariants)
@@ -187,9 +366,6 @@ const handleFormSubmitProduct =
       );
       return;
     }
-    // if(!checkForNoImageInVariant(convertedForm.productVariants)) {
-    //   return
-    // }
 
     if (router.query.id) {
       const isSaved: any = await dispatch(

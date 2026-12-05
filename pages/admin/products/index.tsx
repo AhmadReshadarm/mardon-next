@@ -144,7 +144,7 @@ const ProductsPage = () => {
       <div className={styles.productsHeader}>
         <h1 className={styles.productsHeader__title}>Продукты</h1>
         <HeaderActionBtnWrapper>
-          <div>
+          {/* <div>
             <input
               value={offset}
               type="number"
@@ -176,7 +176,7 @@ const ProductsPage = () => {
             {loadingData
               ? `Загрузка ${loadingProgress}%`
               : 'Скачать прайс-лист'}
-          </Button>
+          </Button> */}
           <Button
             className={styles.productsHeader__createProductButton}
             type="primary"
@@ -191,7 +191,7 @@ const ProductsPage = () => {
         <SideBarWrapper>
           {/* <SetMinimumAllowedOrder />
           <SetPricesFromJson /> */}
-          <IncreaseOrDecreasePrice />
+          {/* <IncreaseOrDecreasePrice /> */}
           <FilterBar
             categories={categories}
             subCategories={subCategories}
