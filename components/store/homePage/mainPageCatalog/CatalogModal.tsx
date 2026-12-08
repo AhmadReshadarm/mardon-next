@@ -5,6 +5,13 @@ import { CategoryInTree } from 'swagger/services';
 import Link from 'next/link';
 import { devices } from 'components/store/lib/Devices';
 import TagsModal from 'components/store/storeLayout/utils/HeaderCatalog/Tagsmodal';
+import { DownloadSVG } from 'components/store/storeLayout/utils/headerIcons/SVGIconsHeader';
+import { useState } from 'react';
+import { handleProductDownload } from 'common/helpers/handlePriceListDownload.helper';
+import { useAppDispatch } from 'redux/hooks';
+import ExcelJs from 'exceljs';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 type Props = {
   categories: CategoryInTree[];
@@ -18,6 +25,15 @@ const CatalogModal: React.FC<Props> = ({
   stateIndex,
   paginateImage,
 }) => {
+  const dispatch = useAppDispatch();
+  const [iconColor, setIconColor] = useState('#000');
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingData, setLoadingData] = useState(false);
+  const [isDropDownOpen, setDropDown] = useState(false);
+  const [activeFormat, setActiveFormat] = useState<'excel' | 'pdf' | null>(
+    null,
+  );
+
   return (
     <InfoContainer key="info-product-page">
       {categories.map((category, index) => {
@@ -54,6 +70,98 @@ const CatalogModal: React.FC<Props> = ({
                 </SubCategoriesWrapper>
               </div>
               <div className="button-wrapper">
+                <div className="download_botton_wrapper">
+                  <button
+                    onMouseEnter={() => setIconColor('#fff')}
+                    onMouseLeave={() => setIconColor('#000')}
+                    onClick={() => setDropDown(!isDropDownOpen)}
+                    className="download_button"
+                  >
+                    <span>Скачать прайс-лист</span>
+                    <DownloadSVG fill={iconColor} />
+                  </button>
+                  <div
+                    style={{ display: isDropDownOpen ? 'flex' : 'none' }}
+                    className="download_dropDown_wrapper"
+                  >
+                    <button
+                      onClick={async () => {
+                        setActiveFormat('excel');
+                        try {
+                          await handleProductDownload(
+                            dispatch,
+                            setLoadingData,
+                            ExcelJs,
+                            null,
+                            null,
+                            setLoadingProgress,
+                            {
+                              offset: '0',
+                              limit: '10000',
+                              orderBy: 'DESC',
+                              sortBy: 'id',
+                              parent: category.url,
+                              publish: true,
+                            },
+                            {
+                              format: 'excel',
+                              branding: {
+                                logoUrl: '/static/NBHOZ_LOGO.png',
+                                phone: 'Позвоните: +7 (925) 486-54-44',
+                                email: 'Напишите: info@nbhoz.ru',
+                              },
+                            },
+                          );
+                        } finally {
+                          setActiveFormat(null);
+                        }
+                      }}
+                      className="download_button_dropDown"
+                    >
+                      {loadingData && activeFormat === 'excel'
+                        ? `Загрузка ${loadingProgress}%`
+                        : 'Скачать Excel'}
+                    </button>
+                    <button
+                      onClick={async () => {
+                        try {
+                          setActiveFormat('pdf');
+                          await handleProductDownload(
+                            dispatch,
+                            setLoadingData,
+                            null,
+                            jsPDF,
+                            autoTable,
+                            setLoadingProgress,
+                            {
+                              offset: '0',
+                              limit: '10000',
+                              orderBy: 'DESC',
+                              sortBy: 'id',
+                              parent: category.url,
+                              publish: true,
+                            },
+                            {
+                              format: 'pdf',
+                              branding: {
+                                logoUrl: '/static/NBHOZ_LOGO.png',
+                                phone: 'Позвоните: +7 (925) 486-54-44',
+                                email: 'Напишите: info@nbhoz.ru',
+                              },
+                            },
+                          );
+                        } finally {
+                          setActiveFormat(null);
+                        }
+                      }}
+                      className="download_button_dropDown"
+                    >
+                      {loadingData && activeFormat === 'pdf'
+                        ? `Загрузка ${loadingProgress}%`
+                        : 'Скачать PDF'}
+                    </button>
+                  </div>
+                </div>
                 <Link
                   href={`/catalog?categories=${category.url!}`}
                   prefetch={false}
@@ -78,7 +186,6 @@ export const InfoContainer = styled.div`
   justify-content: flex-start;
   align-itmes: center;
   border-radius: 15px;
-  overflow: hidden;
   user-select: none;
   .dropdown-content {
     width: 100%;
@@ -96,8 +203,74 @@ export const InfoContainer = styled.div`
       width: 100%;
       display: flex;
       flex-direction: row;
-      justify-content: flex-end;
+      justify-content: space-around;
       align-items: center;
+      gap: 5px;
+      .download_botton_wrapper {
+        position: relative;
+        .download_button {
+          padding: 15px 20px;
+          border: 1px solid;
+          border-radius: 30px;
+          display: flex;
+          flex-direction: row;
+          justify-content: center;
+          align-items: center;
+          gap: 15px;
+          transition: 250ms;
+          span {
+            font-size: 1rem;
+          }
+          &:hover {
+            background-color: #000;
+            transform: scale(1.02);
+            span {
+              color: #fff;
+            }
+          }
+          &:active {
+            transform: scale(1);
+          }
+        }
+        .download_dropDown_wrapper {
+          position: absolute;
+          top: 65px;
+          left: 0px;
+          width: 225px;
+          height: 160px;
+          border-radius: 30px;
+          border: 1px solid #e5e2d9;
+          background-color: #fff;
+          box-shadow: 1px 4px 6px 1px #cbcbcb;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 15px;
+          .download_button_dropDown {
+            width: 200px;
+            height: 50px;
+            border: 1px solid;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            background-color: #000;
+            font-size: 1rem;
+            color: #fff;
+            transition: 250ms;
+            span {
+            }
+            &:hover {
+              transform: scale(1.02);
+            }
+            &:active {
+              transform: scale(1);
+            }
+          }
+        }
+      }
 
       a {
         padding: 15px 20px;
@@ -118,6 +291,7 @@ export const InfoContainer = styled.div`
               color: #000;
             }
           }
+          transform: scale(1.01);
         }
         &:active {
           transform: scale(1);
@@ -147,6 +321,16 @@ export const InfoContainer = styled.div`
             }
           }
         }
+        .download_botton_wrapper {
+          .download_button {
+            span {
+              font-size: 0.8rem;
+            }
+          }
+          .download_dropDown_wrapper {
+            top: 100px;
+          }
+        }
       }
     }
   }
@@ -161,6 +345,16 @@ export const InfoContainer = styled.div`
             span {
               font-size: 0.8rem;
             }
+          }
+        }
+        .download_botton_wrapper {
+          .download_button {
+            span {
+              font-size: 0.8rem;
+            }
+          }
+          .download_dropDown_wrapper {
+            top: 100px;
           }
         }
       }
@@ -179,6 +373,16 @@ export const InfoContainer = styled.div`
             }
           }
         }
+        .download_botton_wrapper {
+          .download_button {
+            span {
+              font-size: 0.8rem;
+            }
+          }
+          .download_dropDown_wrapper {
+            top: 100px;
+          }
+        }
       }
     }
   }
@@ -193,6 +397,16 @@ export const InfoContainer = styled.div`
             span {
               font-size: 0.8rem;
             }
+          }
+        }
+        .download_botton_wrapper {
+          .download_button {
+            span {
+              font-size: 0.8rem;
+            }
+          }
+          .download_dropDown_wrapper {
+            top: 100px;
           }
         }
       }

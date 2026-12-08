@@ -142,4 +142,7 @@
   .profile_tag_mobile {
     display: block;
   }
+  .download_icon_mobile_only {
+    display: flex !important;
+  }
 }

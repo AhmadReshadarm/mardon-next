@@ -119,6 +119,35 @@ const SearchSVG = (props) => {
   );
 };
 
+const DownloadSVG = (props) => {
+  return (
+    <svg
+      width="24"
+      height="26"
+      viewBox="0 0 24 26"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M24 21.2504L23.9951 21.4564C23.8912 23.5015 22.2511 25.1407 20.2061 25.2445L20 25.2504H4L3.79395 25.2445C1.7489 25.1407 0.108759 23.5014 0.00488281 21.4564L0 21.2504V17.6713H2.5V21.2504C2.50012 22.0787 3.17165 22.7504 4 22.7504H20C20.8283 22.7504 21.4999 22.0787 21.5 21.2504V17.6713H24V21.2504Z"
+        fill={props.fill}
+      />
+      <path
+        d="M5.40001 12.6185L12 19.566L18.6 12.6185"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke={props.fill}
+      />
+      <path
+        d="M12 17.6713L12 1.25003"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke={props.fill}
+      />
+    </svg>
+  );
+};
+
 // -------------------------------------------------
 const WishlistSVG = (props) => {
   return (
@@ -244,6 +273,7 @@ export {
   MenueNormalStateSVG,
   LogoSVG,
   SearchSVG,
+  DownloadSVG,
   WishlistSVG,
   BasketSVG,
   ProfileSVG,

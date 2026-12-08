@@ -9,6 +9,7 @@ import {
   BasketSVG,
   ProfileSVG,
   MenuActiveStateSVG,
+  DownloadSVG,
 } from './utils/headerIcons/SVGIconsHeader';
 import { PopupDisplay } from './constants';
 import { useEffect, useState, useCallback } from 'react';
@@ -261,6 +262,26 @@ const Header = () => {
                 />
               </button>
               {/* ---------------------- end of search ------------------------- */}
+              {/* --------------------- Download ---------------------------- */}
+              <button
+                onClick={() => router.push('/downloads')}
+                className={`${styles.icons_parent_wrapper} ${styles.download_icon_mobile_only}`}
+                title="Скачать прайс-лист"
+              >
+                <DownloadSVG
+                  fill={
+                    isAuthFormOpen ||
+                    isBasketOpen ||
+                    isWishlistOpen ||
+                    isCatalogOpen ||
+                    isSearchFormActive
+                      ? color.inactiveIcons
+                      : color.activeIcons
+                  }
+                />
+              </button>
+
+              {/* ----------------------end of Download -------------------------- */}
               {/* ---------------------- wishlist ------------------------- */}
               <button
                 ref={wishlistButtonNode}
@@ -353,7 +374,7 @@ const Header = () => {
                     }
                   />
                 </button>
-                <span className={styles.profile_tag_mobile}>Л.K.</span>
+                {/* <span className={styles.profile_tag_mobile}>Л.K.</span> */}
 
                 <button
                   title="личный кабинет"

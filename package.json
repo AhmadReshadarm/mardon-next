@@ -26,6 +26,8 @@
     "exceljs": "^4.4.0",
     "framer-motion": "^10.16.2",
     "http-proxy-middleware": "^2.0.6",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
     "next": "^16.4.6",

@@ -25,6 +25,9 @@ import IncreaseOrDecreasePrice from 'components/admin/products/increaseOrDecreas
 import { handleProductDownloadInExcel } from 'components/admin/products/helpers';
 import SetPricesFromJson from 'components/admin/products/SetPricesFromJson';
 import SetMinimumAllowedOrder from 'components/admin/products/SetMinimumAllowedOrder';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { handleProductDownload } from 'common/helpers/handlePriceListDownload.helper';
 
 const ProductsPage = () => {
   const dispatch = useAppDispatch();
@@ -129,12 +132,15 @@ const ProductsPage = () => {
       dispatch,
     }),
   ) as unknown as DataType[];
-  const [loadingProgress, seLoadingProgress] = useState(0);
+  const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingData, setLoadingData] = useState(false);
   const [{ offset, limit }, setPayload] = useState({
     offset: '0',
     limit: '10000',
   });
+  const [activeFormat, setActiveFormat] = useState<
+    'excel' | 'pdf' | 'price' | null
+  >(null);
 
   return (
     <>
@@ -144,7 +150,88 @@ const ProductsPage = () => {
       <div className={styles.productsHeader}>
         <h1 className={styles.productsHeader__title}>Продукты</h1>
         <HeaderActionBtnWrapper>
-          {/* <div>
+          {/* --------------------------------------- */}
+          {/* Excel */}
+          <Button
+            className={styles.productsHeader__createProductButton}
+            type="primary"
+            disabled={loadingData}
+            onClick={async () => {
+              setActiveFormat('excel');
+              try {
+                await handleProductDownload(
+                  dispatch,
+                  setLoadingData,
+                  ExcelJs,
+                  null,
+                  null,
+                  setLoadingProgress,
+                  {
+                    offset,
+                    limit,
+                    orderBy: 'DESC',
+                    sortBy: 'id',
+                  },
+                  {
+                    format: 'excel',
+                    branding: {
+                      logoUrl: '/static/NBHOZ_LOGO.png',
+                      phone: 'Позвоните: +7 (925) 486-54-44',
+                      email: 'Напишите: info@nbhoz.ru',
+                    },
+                  },
+                );
+              } finally {
+                setActiveFormat(null);
+              }
+            }}
+          >
+            {loadingData && activeFormat === 'excel'
+              ? `Загрузка ${loadingProgress}%`
+              : 'Скачать Excel'}
+          </Button>
+
+          {/* PDF */}
+          <Button
+            className={styles.productsHeader__createProductButton}
+            type="primary"
+            disabled={loadingData}
+            onClick={async () => {
+              setActiveFormat('pdf');
+              try {
+                await handleProductDownload(
+                  dispatch,
+                  setLoadingData,
+                  null,
+                  jsPDF,
+                  autoTable,
+                  setLoadingProgress,
+                  {
+                    offset,
+                    limit,
+                    orderBy: 'DESC',
+                    sortBy: 'id',
+                  },
+                  {
+                    format: 'pdf',
+                    branding: {
+                      logoUrl: '/static/NBHOZ_LOGO.png',
+                      phone: 'Позвоните: +7 (925) 486-54-44',
+                      email: 'Напишите: info@nbhoz.ru',
+                    },
+                  },
+                );
+              } finally {
+                setActiveFormat(null);
+              }
+            }}
+          >
+            {loadingData && activeFormat === 'pdf'
+              ? `Загрузка ${loadingProgress}%`
+              : 'Скачать PDF'}
+          </Button>
+          {/* --------------------------------------------- */}
+          <div>
             <input
               value={offset}
               type="number"
@@ -163,20 +250,26 @@ const ProductsPage = () => {
           <Button
             className={styles.productsHeader__createProductButton}
             type="primary"
-            onClick={() =>
-              handleProductDownloadInExcel(
-                dispatch,
-                setLoadingData,
-                ExcelJs,
-                seLoadingProgress,
-                { offset, limit, orderBy: 'DESC', sortBy: 'id' },
-              )
-            }
+            disabled={loadingData}
+            onClick={async () => {
+              setActiveFormat('price');
+              try {
+                await handleProductDownloadInExcel(
+                  dispatch,
+                  setLoadingData,
+                  ExcelJs,
+                  setLoadingProgress,
+                  { offset, limit, orderBy: 'DESC', sortBy: 'id' },
+                );
+              } finally {
+                setActiveFormat(null);
+              }
+            }}
           >
-            {loadingData
+            {loadingData && activeFormat === 'price'
               ? `Загрузка ${loadingProgress}%`
               : 'Скачать прайс-лист'}
-          </Button> */}
+          </Button>
           <Button
             className={styles.productsHeader__createProductButton}
             type="primary"

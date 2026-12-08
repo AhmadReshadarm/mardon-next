@@ -187,7 +187,7 @@ const InfoContentWrappers = styled(motion.div)`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
+
   #info-content {
     width: 100%;
     display: flex;
