@@ -33,6 +33,7 @@ import {
   SubscribersResponse,
   Question,
   AddressDTO,
+  DownloadRequestResponse,
 } from 'swagger/services';
 
 type TCategoryState = {
@@ -386,6 +387,14 @@ type TProfileState = {
   saveLoading: boolean;
 };
 
+interface TDownloadRequests {
+  DownloadRequests: DownloadRequestResponse[];
+  DownloadRequest: DownloadRequestResponse | null;
+  loading: boolean;
+  saveLoading: boolean;
+  DownloadRequestsLength: number;
+}
+
 export type {
   TCategoryState,
   TAuthState,
@@ -425,4 +434,5 @@ export type {
   TSubscribers,
   MailOptionsDTO,
   OneTimeTokenReviewCustomDTO,
+  TDownloadRequests,
 };

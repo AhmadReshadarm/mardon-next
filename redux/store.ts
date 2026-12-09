@@ -31,6 +31,7 @@ import wishlistSlicer from './slicers/store/wishlistSlicer';
 import profileSlicer from './slicers/store/profileSlicer';
 // import newsSlicer from './slicers/newsSlicer';
 import subscriberSlicer from './slicers/subscriberSlicer';
+import downloadRequestsSlicer from 'redux/slicers/downloadRequestsSlicer';
 
 const combinedReducer = combineReducers({
   categories: categoriesReducer,
@@ -59,6 +60,7 @@ const combinedReducer = combineReducers({
   storeCheckout: storeCheckoutSlicer,
   wishlist: wishlistSlicer,
   profile: profileSlicer,
+  downloadRequests: downloadRequestsSlicer,
 });
 
 const reducer = (

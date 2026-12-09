@@ -1,167 +1,219 @@
-import dynamic from 'next/dynamic';
 import Head from 'next/head';
+import { useState } from 'react';
+import styled from 'styled-components';
 import StoreLayout from 'components/store/storeLayout/layouts';
 import SEOstatic from 'components/store/SEO/SEOstatic';
-import { baseUrl, FALLBACK_BLUR_DATA_URL } from '../../common/constant';
-import { Product, Slide } from 'swagger/services';
-import { GetServerSideProps, InferGetServerSidePropsType } from 'next';
-import { getProductVariantsImages } from 'common/helpers/getProductVariantsImages.helper';
-import Banners from 'components/store/homePage/banners';
-import ProductsSlider from 'components/store/homePage/productsSlider';
-import { LoaderMask } from 'ui-kit/generalLoaderMask';
-import { useDynamicSection } from 'common/helpers/useDynamicSection.helper';
-import { getBase64Image } from 'common/helpers/getBase64Image.helper';
+import { devices } from 'components/store/lib/Devices';
+import { baseUrl } from 'common/constant';
+import DownloadLeadModal from 'components/store/DownloadLeadModal';
+import { useAppDispatch, useAppSelector } from 'redux/hooks';
+import { createDownloadRequest } from 'redux/slicers/downloadRequestsSlicer';
+import {
+  buildDownloadLeadDTO,
+  storeLead,
+} from 'common/helpers/downloadLead.helper';
+import { handleProductDownload } from 'common/helpers/handlePriceListDownload.helper';
+import ExcelJs from 'exceljs';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
-const MainPageCatalog = dynamic(
-  () => import('components/store/homePage/mainPageCatalog'),
-  {
-    ssr: false,
-    loading: () => <LoaderMask />,
-  },
-);
-const BestProduct = dynamic(
-  () => import('components/store/homePage/bestProducts'),
-  {
-    ssr: false,
-    loading: () => <LoaderMask />,
-  },
-);
-const Subscribers = dynamic(() => import('ui-kit/Subscribers'), {
-  loading: () => <LoaderMask />,
-});
-const ContactsMainPage = dynamic(
-  () => import('components/store/homePage/contactsMainPage'),
-  {
-    loading: () => <LoaderMask />,
-  },
-);
+const DownloadsPage = () => {
+  const dispatch = useAppDispatch();
+  const creating = useAppSelector((s) => s.downloadRequests.loading);
 
-export const getServerSideProps: GetServerSideProps<{
-  slides: Slide[];
-  caroselProducts: Product[];
-  base64Image: string;
-  base64Image_2: string;
-  slidesError: boolean;
-  carouselError: boolean;
-}> = async () => {
-  const apiUrl = process.env.API_URL || 'http://localhost:4010';
+  const [leadOpen, setLeadOpen] = useState(false);
+  const [pendingFormat, setPendingFormat] = useState<'excel' | 'pdf' | null>(
+    null,
+  );
+  const [loadingData, setLoadingData] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [activeFormat, setActiveFormat] = useState<'excel' | 'pdf' | null>(
+    null,
+  );
 
-  // ---------- fetch slides ----------
-  let slides: Slide[] = [];
-  let slidesError = false;
-  try {
-    const resSlides = await fetch(`${apiUrl}/slides`);
-    if (!resSlides.ok) throw new Error('Failed to fetch slides');
-    slides = await resSlides.json();
-  } catch (error) {
-    console.error('Slides fetch error:', error);
-    slidesError = true;
-    slides = [];
-  }
-
-  // ---------- fetch carousel products ----------
-  let caroselProducts: Product[] = [];
-  let carouselError = false;
-  try {
-    const resCarosel = await fetch(
-      `${apiUrl}/products?tags[]=main_page&sortBy=id&orderBy=DESC&limit=100`,
-    );
-    if (!resCarosel.ok) throw new Error('Failed to fetch carousel products');
-    const caroselData: { rows: Product[]; length: number } =
-      await resCarosel.json();
-    caroselProducts = caroselData.rows;
-  } catch (error) {
-    console.error('Carousel products fetch error:', error);
-    carouselError = true;
-    caroselProducts = [];
-  }
-
-  // ---------- generate base64 placeholders (non‑critical) ----------
-  let base64Image = FALLBACK_BLUR_DATA_URL;
-  let base64Image_2 = FALLBACK_BLUR_DATA_URL;
-
-  try {
-    if (
-      !carouselError &&
-      caroselProducts.length > 0 &&
-      caroselProducts[0].productVariants
-    ) {
-      const caroselImages = getProductVariantsImages(
-        caroselProducts[0].productVariants,
-      );
-      if (caroselImages.length > 0) {
-        const url = `${apiUrl}/images/compress/${caroselImages[0]}?qlty=1&width=100&height=100&lossless=false`;
-        const result = await getBase64Image(url);
-        if (result) base64Image = result;
-      }
-    }
-  } catch (e) {
-    console.error('Failed to get carousel base64 placeholder:', e);
-  }
-
-  try {
-    if (!slidesError && slides.length > 0 && slides[0].image) {
-      const url = `${apiUrl}/images/compress/${slides[0].image}?qlty=1&width=190&height=80&lossless=false`;
-      const result = await getBase64Image(url);
-      if (result) base64Image_2 = result;
-    }
-  } catch (e) {
-    console.error('Failed to get slides base64 placeholder:', e);
-  }
-
-  return {
-    props: {
-      slides,
-      caroselProducts,
-      base64Image,
-      base64Image_2,
-      slidesError,
-      carouselError,
-    },
+  const openLead = (format: 'excel' | 'pdf') => {
+    setPendingFormat(format);
+    setLeadOpen(true);
   };
-};
 
-// ---------------------------------------------------------------------------------------
+  const handleLeadSubmit = async (lead: { phone: string; city: string }) => {
+    if (!pendingFormat) return;
+    const format = pendingFormat;
 
-type IndexPageProps = InferGetServerSidePropsType<typeof getServerSideProps>;
+    const dto = buildDownloadLeadDTO({
+      phone: lead.phone,
+      city: lead.city,
+      format,
+      sourcePage: window.location.pathname,
+    });
+    const result = await dispatch(createDownloadRequest(dto));
+    if (createDownloadRequest.rejected.match(result)) return;
 
-const Downloads: React.FC<IndexPageProps> & {
-  PageLayout?: React.FC<{ children: React.ReactNode }>;
-} = ({
-  slides,
-  caroselProducts,
-  slidesError,
-  carouselError,
-  base64Image,
-  base64Image_2,
-}: InferGetServerSidePropsType<typeof getServerSideProps>) => {
-  const catalogSection = useDynamicSection('MainPageCatalog');
-  const bestProductSection = useDynamicSection('BestProduct');
-  const subscribersSection = useDynamicSection('Subscribers');
-  const contactsSection = useDynamicSection('ContactsMainPage');
+    storeLead(lead.phone, lead.city);
+
+    setActiveFormat(format);
+    try {
+      await handleProductDownload(
+        dispatch,
+        setLoadingData,
+        format === 'excel' ? ExcelJs : null,
+        format === 'pdf' ? jsPDF : null,
+        format === 'pdf' ? autoTable : null,
+        setLoadingProgress,
+        { offset: '0', limit: '10000', orderBy: 'DESC', sortBy: 'id' },
+        {
+          format,
+          branding: {
+            logoUrl: '/static/NBHOZ_LOGO.png',
+            phone: 'Позвоните: +7 (925) 486-54-44',
+            email: 'Напишите: info@nbhoz.ru',
+          },
+        },
+      );
+    } finally {
+      setActiveFormat(null);
+      setLeadOpen(false);
+      setPendingFormat(null);
+    }
+  };
 
   return (
     <>
       <SEOstatic
         page={{
-          realName: 'NBHOZ - Опт Товаров для Дома и Бизнеса',
-          name: 'NBHOZ - Опт Товаров для Дома и Бизнеса',
-          url: '/',
-          desc: 'Оптовый поставщик товаров для дома и бизнеса. У нас вы найдете широкий ассортимент хозяйственных товаров, включая уборочный инвентарь, товары для ремонта, и многое другое. Закажите оптом и получите выгодные цены!',
+          realName: 'Скачать прайс-лист | NBHOZ',
+          name: 'Скачать прайс-лист | NBHOZ',
+          url: '/downloads',
+          desc: 'Скачайте полный прайс-лист оптовых товаров для дома и бизнеса в формате Excel или PDF.',
           keywords:
-            'оптом, товары для дома, хозяйственные товары, мелкая оптовая торговля, купить оптом, продажа оптом, оптовый склад, оптовый поставщик, швабры, губки, столовые приборы, инструменты, коврики, спортивный инвентарь',
+            'скачать прайс, прайс-лист оптом, оптовые цены, товары для дома, NBHOZ',
           createdAt: '2023-10-18T00:00:00Z',
           updatedAt: new Date().toISOString(),
         }}
         image={`${baseUrl}/static/logo_800x800.png`}
       />
       <Head>
-        <link rel="canonical" href="https://nbhoz.ru" />
+        <link rel="canonical" href={`${baseUrl}/downloads`} />
       </Head>
-      test
+
+      <Wrapper>
+        <Hero>
+          <h1>Прайс-лист NBHOZ</h1>
+          <p>
+            Скачайте полный каталог оптовых товаров для дома и бизнеса. Укажите
+            телефон и город, чтобы получить файл.
+          </p>
+
+          <Buttons>
+            <DownloadBtn
+              type="button"
+              onClick={() => openLead('excel')}
+              disabled={loadingData}
+            >
+              {loadingData && activeFormat === 'excel'
+                ? `Загрузка ${loadingProgress}%`
+                : 'Скачать Excel'}
+            </DownloadBtn>
+            <DownloadBtn
+              type="button"
+              onClick={() => openLead('pdf')}
+              disabled={loadingData}
+            >
+              {loadingData && activeFormat === 'pdf'
+                ? `Загрузка ${loadingProgress}%`
+                : 'Скачать PDF'}
+            </DownloadBtn>
+          </Buttons>
+
+          <Note>
+            Файл содержит актуальные цены, артикулы и минимальные партии.
+          </Note>
+        </Hero>
+      </Wrapper>
+
+      <DownloadLeadModal
+        open={leadOpen}
+        format={pendingFormat}
+        submitting={creating}
+        onClose={() => {
+          setLeadOpen(false);
+          setPendingFormat(null);
+        }}
+        onSubmit={handleLeadSubmit}
+      />
     </>
   );
 };
 
-Downloads.PageLayout = StoreLayout;
-export default Downloads;
+DownloadsPage.PageLayout = StoreLayout;
+export default DownloadsPage;
+
+// ----------------------------- styles -----------------------------
+
+const Wrapper = styled.div`
+  width: 100%;
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+
+  @media ${devices.mobileL} {
+    padding: 30px 16px;
+  }
+`;
+
+const Hero = styled.div`
+  max-width: 640px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  h1 {
+    font-size: 2.2rem;
+    font-family: var(--font-Jost);
+  }
+  p {
+    font-size: 1rem;
+    color: #555;
+    max-width: 520px;
+  }
+`;
+
+const Buttons = styled.div`
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+`;
+
+const DownloadBtn = styled.button`
+  padding: 14px 28px;
+  border-radius: 30px;
+  background: #000;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 200ms;
+  &:hover:not(:disabled) {
+    transform: scale(1.03);
+  }
+  &:active:not(:disabled) {
+    transform: scale(1);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
+const Note = styled.span`
+  font-size: 0.85rem;
+  color: #888;
+  margin-top: 8px;
+`;

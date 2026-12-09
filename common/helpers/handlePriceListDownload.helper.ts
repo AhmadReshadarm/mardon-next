@@ -147,12 +147,12 @@ const handleProductDownload = (
             product,
             variant,
             imageUrl: images[0]
-              ? `https://nbhoz.ru/api/images/compress/${images[0]}?qlty=1&width=160&height=160&lossless=false`
+              ? `https://nbhoz.ru/api/images/compress/${images[0]}?qlty=100&width=160&height=160&lossless=false`
               : null,
             productUrl: `https://nbhoz.ru/product/${product.url ?? ''}`,
             artical,
             price: variant.price ? `${variant.price} ₽` : 'N/A',
-            minimumAllowed: variant.minimumAllowedOrder ?? 'N/A',
+            minimumAllowed: `${variant.minimumAllowedOrder} штук`,
           });
         }
       }
@@ -181,7 +181,7 @@ const handleProductDownload = (
           sheet.columns = [
             { key: 'name', width: 80 },
             { key: 'artical', width: 20 },
-            { key: 'price', width: 12 },
+            { key: 'price', width: 14 },
             { key: 'minimumAllowed', width: 20 },
             { key: 'image', width: 15 },
           ];
@@ -238,7 +238,7 @@ const handleProductDownload = (
           headerRow.values = [
             'Наименование товара',
             'Артикул товара',
-            'Цена',
+            'Цена наличными',
             'Минимальный заказ',
             'Изображение',
           ];

@@ -8,10 +8,17 @@ import TagsModal from 'components/store/storeLayout/utils/HeaderCatalog/Tagsmoda
 import { DownloadSVG } from 'components/store/storeLayout/utils/headerIcons/SVGIconsHeader';
 import { useState } from 'react';
 import { handleProductDownload } from 'common/helpers/handlePriceListDownload.helper';
-import { useAppDispatch } from 'redux/hooks';
+import { useAppDispatch, useAppSelector } from 'redux/hooks';
 import ExcelJs from 'exceljs';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { motion } from 'framer-motion';
+import {
+  buildDownloadLeadDTO,
+  storeLead,
+} from 'common/helpers/downloadLead.helper';
+import { createDownloadRequest } from 'redux/slicers/downloadRequestsSlicer';
+import DownloadLeadModal from 'components/store/DownloadLeadModal';
 
 type Props = {
   categories: CategoryInTree[];
@@ -33,6 +40,67 @@ const CatalogModal: React.FC<Props> = ({
   const [activeFormat, setActiveFormat] = useState<'excel' | 'pdf' | null>(
     null,
   );
+
+  const creating = useAppSelector((s) => s.downloadRequests.loading);
+
+  const [leadOpen, setLeadOpen] = useState(false);
+  const [pendingDownload, setPendingDownload] = useState<{
+    format: 'excel' | 'pdf';
+    categoryUrl: string;
+  } | null>(null);
+
+  const openLead = (format: 'excel' | 'pdf', categoryUrl: string) => {
+    setPendingDownload({ format, categoryUrl });
+    setLeadOpen(true);
+  };
+
+  const handleLeadSubmit = async (lead: { phone: string; city: string }) => {
+    if (!pendingDownload) return;
+    const { format, categoryUrl } = pendingDownload;
+
+    const dto = buildDownloadLeadDTO({
+      phone: lead.phone,
+      city: lead.city,
+      format,
+      sourcePage: window.location.pathname,
+    });
+    const result = await dispatch(createDownloadRequest(dto));
+    if (createDownloadRequest.rejected.match(result)) return; // keep modal open
+
+    storeLead(lead.phone, lead.city);
+
+    setActiveFormat(format);
+    try {
+      await handleProductDownload(
+        dispatch,
+        setLoadingData,
+        format === 'excel' ? ExcelJs : null,
+        format === 'pdf' ? jsPDF : null,
+        format === 'pdf' ? autoTable : null,
+        setLoadingProgress,
+        {
+          offset: '0',
+          limit: '10000',
+          orderBy: 'DESC',
+          sortBy: 'id',
+          parent: categoryUrl,
+          publish: true,
+        },
+        {
+          format,
+          branding: {
+            logoUrl: '/static/NBHOZ_LOGO.png',
+            phone: 'Позвоните: +7 (925) 486-54-44',
+            email: 'Напишите: info@nbhoz.ru',
+          },
+        },
+      );
+    } finally {
+      setActiveFormat(null);
+      setLeadOpen(false);
+      setPendingDownload(null);
+    }
+  };
 
   return (
     <InfoContainer key="info-product-page">
@@ -84,38 +152,37 @@ const CatalogModal: React.FC<Props> = ({
                     style={{ display: isDropDownOpen ? 'flex' : 'none' }}
                     className="download_dropDown_wrapper"
                   >
+                    <div className="close_button_parrent">
+                      <button
+                        onClick={() => setDropDown(false)}
+                        className="dropdown_close_button"
+                      >
+                        <motion.svg
+                          width="44"
+                          height="41"
+                          viewBox="0 0 44 41"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          key="menu-global-indecator-normat-state"
+                          initial="init"
+                          whileHover={{
+                            scale: 1.1,
+                          }}
+                          whileTap={{ scale: 1 }}
+                        >
+                          <path
+                            d="M32.7214 29.836L13.2763 10.3907C12.7559 9.87025 11.912 9.8693 11.3907 10.3907C10.8693 10.912 10.8702 11.7559 11.3907 12.2763L30.8358 31.7216C31.3562 32.242 32.2 32.243 32.7214 31.7216C33.2428 31.2002 33.2418 30.3564 32.7214 29.836Z"
+                            fill={color.inactiveIcons}
+                          />
+                          <path
+                            d="M13.2764 31.7215L32.7217 12.2764C33.2422 11.756 33.2431 10.9122 32.7217 10.3908C32.2004 9.86943 31.3565 9.87037 30.8361 10.3908L11.3908 29.8359C10.8704 30.3564 10.8694 31.2002 11.3908 31.7215C11.9122 32.2429 12.756 32.242 13.2764 31.7215Z"
+                            fill={color.inactiveIcons}
+                          />
+                        </motion.svg>
+                      </button>
+                    </div>
                     <button
-                      onClick={async () => {
-                        setActiveFormat('excel');
-                        try {
-                          await handleProductDownload(
-                            dispatch,
-                            setLoadingData,
-                            ExcelJs,
-                            null,
-                            null,
-                            setLoadingProgress,
-                            {
-                              offset: '0',
-                              limit: '10000',
-                              orderBy: 'DESC',
-                              sortBy: 'id',
-                              parent: category.url,
-                              publish: true,
-                            },
-                            {
-                              format: 'excel',
-                              branding: {
-                                logoUrl: '/static/NBHOZ_LOGO.png',
-                                phone: 'Позвоните: +7 (925) 486-54-44',
-                                email: 'Напишите: info@nbhoz.ru',
-                              },
-                            },
-                          );
-                        } finally {
-                          setActiveFormat(null);
-                        }
-                      }}
+                      onClick={() => openLead('excel', category.url!)}
                       className="download_button_dropDown"
                     >
                       {loadingData && activeFormat === 'excel'
@@ -123,37 +190,7 @@ const CatalogModal: React.FC<Props> = ({
                         : 'Скачать Excel'}
                     </button>
                     <button
-                      onClick={async () => {
-                        try {
-                          setActiveFormat('pdf');
-                          await handleProductDownload(
-                            dispatch,
-                            setLoadingData,
-                            null,
-                            jsPDF,
-                            autoTable,
-                            setLoadingProgress,
-                            {
-                              offset: '0',
-                              limit: '10000',
-                              orderBy: 'DESC',
-                              sortBy: 'id',
-                              parent: category.url,
-                              publish: true,
-                            },
-                            {
-                              format: 'pdf',
-                              branding: {
-                                logoUrl: '/static/NBHOZ_LOGO.png',
-                                phone: 'Позвоните: +7 (925) 486-54-44',
-                                email: 'Напишите: info@nbhoz.ru',
-                              },
-                            },
-                          );
-                        } finally {
-                          setActiveFormat(null);
-                        }
-                      }}
+                      onClick={() => openLead('pdf', category.url!)}
                       className="download_button_dropDown"
                     >
                       {loadingData && activeFormat === 'pdf'
@@ -175,6 +212,16 @@ const CatalogModal: React.FC<Props> = ({
           </InfoDropdown>
         );
       })}
+      <DownloadLeadModal
+        open={leadOpen}
+        format={pendingDownload?.format ?? null}
+        submitting={creating}
+        onClose={() => {
+          setLeadOpen(false);
+          setPendingDownload(null);
+        }}
+        onSubmit={handleLeadSubmit}
+      />
     </InfoContainer>
   );
 };
@@ -208,6 +255,7 @@ export const InfoContainer = styled.div`
       gap: 5px;
       .download_botton_wrapper {
         position: relative;
+
         .download_button {
           padding: 15px 20px;
           border: 1px solid;
@@ -237,7 +285,7 @@ export const InfoContainer = styled.div`
           top: 65px;
           left: 0px;
           width: 225px;
-          height: 160px;
+          height: 180px;
           border-radius: 30px;
           border: 1px solid #e5e2d9;
           background-color: #fff;
@@ -246,6 +294,18 @@ export const InfoContainer = styled.div`
           align-items: center;
           justify-content: center;
           gap: 15px;
+          .close_button_parrent {
+            position: relative;
+            .dropdown_close_button {
+              width: 25px;
+              height: 25px;
+              cursor: pointer;
+              position: absolute;
+              top: -25px;
+              right: -100px;
+              display: flex;
+            }
+          }
           .download_button_dropDown {
             width: 200px;
             height: 50px;

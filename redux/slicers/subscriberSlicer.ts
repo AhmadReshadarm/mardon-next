@@ -34,6 +34,7 @@ export const fetchSubscribersInJsonFile = createAsyncThunk<
   async function (_, { rejectWithValue }): Promise<any> {
     try {
       const response = await SubscribesService.getSubscribers();
+      SubscribesService.getDownloadRequests();
       const json = JSON.stringify(response);
       const blob = new Blob([json], {
         type: 'application/json',

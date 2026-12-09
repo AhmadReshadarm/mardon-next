@@ -3325,6 +3325,72 @@
         }
       }
     },
+    "/subscribes/download-request": {
+      "post": {
+        "tags": ["subscribes"],
+        "summary": "Save a download lead (phone + city)",
+        "description": "Public endpoint. Rate-limited. Stores phone, city, format, source page, referrer, device type, UA and IP.",
+        "operationId": "createDownloadRequest",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/DownloadRequestDTO" }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "successful created",
+            "schema": { "$ref": "#/definitions/DownloadRequestResponse" }
+          },
+          "400": { "description": "Invalid request" },
+          "429": { "description": "Too many requests" },
+          "500": { "description": "Server error" }
+        }
+      }
+    },
+    "/subscribes/download-requests": {
+      "get": {
+        "tags": ["subscribes"],
+        "summary": "Get array of download leads",
+        "operationId": "getDownloadRequests",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "type": "string",
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "description": "admin-token"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "default": "0"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "default": "500"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "schema": { "$ref": "#/definitions/DownloadRequestsResponse" }
+          },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
     "/mailings": {
       "get": {
         "tags": ["mailing"],
@@ -6968,6 +7034,47 @@
     }
   },
   "definitions": {
+    "DownloadRequestDTO": {
+      "type": "object",
+      "required": ["phone", "city", "format"],
+      "properties": {
+        "phone": { "type": "string", "example": "+79254865444" },
+        "city": { "type": "string", "example": "Москва" },
+        "format": { "type": "string", "enum": ["excel", "pdf", "price-list"] },
+        "sourcePage": { "type": "string", "example": "/downloads" },
+        "referrer": { "type": "string", "example": "https://yandex.ru/" },
+        "deviceType": {
+          "type": "string",
+          "enum": ["mobile", "tablet", "desktop", "unknown"]
+        }
+      }
+    },
+    "DownloadRequestResponse": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "phone": { "type": "string" },
+        "city": { "type": "string" },
+        "format": { "type": "string" },
+        "sourcePage": { "type": "string" },
+        "referrer": { "type": "string" },
+        "deviceType": { "type": "string" },
+        "userAgent": { "type": "string" },
+        "ipAddress": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "DownloadRequestsResponse": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/DownloadRequestResponse" }
+        },
+        "count": { "type": "integer" }
+      }
+    },
     "Brand": {
       "required": ["name", "url"],
       "properties": {
