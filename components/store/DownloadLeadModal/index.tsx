@@ -14,6 +14,8 @@ type Props = {
   open: boolean;
   format: DownloadFormat | null;
   submitting?: boolean;
+  loadingProgress?: number;
+  loadingData?: boolean;
   onClose: () => void;
   onSubmit: (lead: { phone: string; city: string }) => Promise<void>;
 };
@@ -22,6 +24,8 @@ export default function DownloadLeadModal({
   open,
   format,
   submitting = false,
+  loadingData,
+  loadingProgress,
   onClose,
   onSubmit,
 }: Props) {
@@ -187,8 +191,10 @@ export default function DownloadLeadModal({
 
             {error && <ErrorText>{error}</ErrorText>}
 
-            <Submit type="submit" disabled={submitting}>
-              {submitting ? 'Сохранение…' : 'Скачать файл'}
+            <Submit type="submit" disabled={submitting || loadingData}>
+              {submitting || loadingData
+                ? `Загрузка ${loadingProgress}%`
+                : 'Скачать файл'}
             </Submit>
 
             <Disclaimer>

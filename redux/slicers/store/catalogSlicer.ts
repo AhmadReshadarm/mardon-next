@@ -1,5 +1,10 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { getErrorMassage, handleError, handlePending } from 'common/helpers';
+import {
+  getErrorMassage,
+  handleError,
+  handlePending,
+  openErrorNotification,
+} from 'common/helpers';
 import { TCatalogState, TFilters } from 'redux/types';
 import {
   Brand,
@@ -164,8 +169,8 @@ export const fetchSizes = createAsyncThunk<
 );
 
 export const fetchProductsInExcelFile = createAsyncThunk<
-  any,
-  { offset; limit; sortBy; orderBy },
+  { rows: Product[]; length: number },
+  TFilters,
   { rejectValue: string }
 >(
   'tags/fetchProductsInExcelFile',
@@ -204,7 +209,8 @@ const initialState: TCatalogState = {
   },
   selectedProducts: [],
   isCheckBoxEnabled: false,
-  loadingProgress: false,
+  loadingExcelProducts: false,
+  ExcelProducts: [],
 };
 
 const cartSlicer = createSlice({
@@ -305,18 +311,17 @@ const cartSlicer = createSlice({
       })
       .addCase(fetchSizes.rejected, handleError)
       // fetchProductsInExcelFile
-      .addCase(
-        fetchProductsInExcelFile.pending,
-        (state: { loadingProgress: any; loading: boolean }, action) => {
-          state.loading = true;
-          state.loadingProgress = action.payload;
-        },
-      )
-      .addCase(fetchProductsInExcelFile.fulfilled, (state, action) => {
-        state.loadingProgress = action.payload;
-        state.loading = false;
+      .addCase(fetchProductsInExcelFile.pending, (state, action) => {
+        state.loadingExcelProducts = true;
       })
-      .addCase(fetchProductsInExcelFile.rejected, handleError);
+      .addCase(fetchProductsInExcelFile.fulfilled, (state, action) => {
+        state.ExcelProducts = action.payload.rows;
+        state.loadingExcelProducts = false;
+      })
+      .addCase(fetchProductsInExcelFile.rejected, (state, action) => {
+        state.loadingExcelProducts;
+        openErrorNotification(action.payload!);
+      });
   },
 });
 

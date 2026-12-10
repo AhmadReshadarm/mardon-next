@@ -262,6 +262,7 @@ type TCatalogState = {
   sizes: Size[];
   priceRange: PriceRange;
   products: Product[];
+  ExcelProducts: Product[];
   productsLoading: boolean;
   productsLength: number;
   loading: boolean;
@@ -270,7 +271,7 @@ type TCatalogState = {
   uiPriceRang: PriceRange;
   selectedProducts: TselectedProducts[];
   isCheckBoxEnabled: boolean;
-  loadingProgress: boolean;
+  loadingExcelProducts: boolean;
 };
 
 type TCheckoutState = {

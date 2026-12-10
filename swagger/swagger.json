@@ -7042,6 +7042,7 @@
         "city": { "type": "string", "example": "Москва" },
         "format": { "type": "string", "enum": ["excel", "pdf", "price-list"] },
         "sourcePage": { "type": "string", "example": "/downloads" },
+        "requestedData": { "type": "string", "example": "Уборочный инвентарь" },
         "referrer": { "type": "string", "example": "https://yandex.ru/" },
         "deviceType": {
           "type": "string",

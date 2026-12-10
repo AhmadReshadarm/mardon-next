@@ -27,7 +27,12 @@ interface NormalizedRow {
   imageUrl: string | null;
   productUrl: string;
   artical: string;
+  specs: string;
+  priceNum: string | number;
   price: string;
+  priceViaBankTNum: string | number;
+  priceViaBankT: string;
+  minimumAllowedNum: number | string;
   minimumAllowed: number | string;
 }
 
@@ -98,6 +103,20 @@ const registerPdfFont = async (
   doc.addFont(vfsName, fontName, fontStyle);
 };
 
+const formatCurrency = (
+  val: number | string | null | undefined,
+  decimals = 0,
+): string => {
+  if (val === 'N/A' || val === null || val === undefined) return 'N/A';
+  const num = typeof val === 'string' ? parseFloat(val) : val;
+  if (isNaN(num)) return 'N/A';
+  return (
+    num.toLocaleString('ru-RU', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }) + ' ₽'
+  );
+};
 // ============================================================================
 // Main handler
 // ============================================================================
@@ -142,21 +161,38 @@ const handleProductDownload = (
           const artical = rawArt.includes('|')
             ? (rawArt.split('|')[0] ?? '').toUpperCase()
             : rawArt.toUpperCase();
+          const parameters = product.parameterProducts?.filter(
+            (p, i) => !(p.value == '_' || p.value == '-' || p.value == ''),
+          );
+
+          const parametersPair =
+            parameters
+              ?.map((p) => `${p.parameter?.name}: ${p.value}`)
+              .join(', ') ?? '';
 
           normalizedRows.push({
             product,
             variant,
             imageUrl: images[0]
-              ? `https://nbhoz.ru/api/images/compress/${images[0]}?qlty=100&width=160&height=160&lossless=false`
+              ? `https://nbhoz.ru/api/images/compress/${images[0]}?qlty=100&width=1080&height=1080&lossless=false`
               : null,
             productUrl: `https://nbhoz.ru/product/${product.url ?? ''}`,
             artical,
+            specs: parametersPair,
+            priceNum: variant.price ? variant.price : 'N/A',
             price: variant.price ? `${variant.price} ₽` : 'N/A',
+            priceViaBankTNum: variant.price
+              ? ((variant.price * 112) / 100).toFixed(2)
+              : 'N/A',
+            priceViaBankT: variant.price
+              ? `${((variant.price * 112) / 100).toFixed(2)} ₽`
+              : 'N/A',
+            minimumAllowedNum: variant.minimumAllowedOrder!,
             minimumAllowed: `${variant.minimumAllowedOrder} штук`,
           });
         }
       }
-
+      // Number(number.toFixed(upto)
       // ---------- 2. Kickoff ----------
       seLoadingProgress(1);
 
@@ -176,16 +212,23 @@ const handleProductDownload = (
           }
 
           const workBook = new ExcelJs.Workbook();
-          const sheet = workBook.addWorksheet('products');
+          const sheet = workBook.addWorksheet('Прайс-лист NBHOZ', {
+            views: [{ state: 'frozen', ySplit: 3 }], // Freeze header rows when scrolling
+          });
+          // const sheet = workBook.addWorksheet('products');
 
           sheet.columns = [
-            { key: 'name', width: 80 },
+            { key: 'image', width: 22 },
             { key: 'artical', width: 20 },
+            { key: 'name', width: 50 },
+            { key: 'specs', width: 30 },
             { key: 'price', width: 14 },
+            { key: 'priceViaBankT', width: 14 },
             { key: 'minimumAllowed', width: 20 },
-            { key: 'image', width: 15 },
+            { key: 'orderBoxes', width: 15 },
+            { key: 'totalSum', width: 18 },
+            { key: 'totalSumBT', width: 18 },
           ];
-          sheet.properties.defaultRowHeight = 80;
 
           // ----- progress tracker -----
           const totalSteps = imageRowCount + 1; // +1 for workbook buffer
@@ -197,7 +240,6 @@ const handleProductDownload = (
             );
           };
 
-          // ----- logo, centered across A1:A2 -----
           if (logo) {
             const logoId = workBook.addImage({
               buffer: logo.buffer,
@@ -205,42 +247,49 @@ const handleProductDownload = (
             });
             const logoW = 120;
             const logoH = (logoW * LOGO_SRC_H) / LOGO_SRC_W;
-            const cellW = 80 * 7; // col A width 80 ≈ 560 px
-            const cellH = 80 * 2 * (96 / 72); // rows 1–2 @ 80 pt ≈ 213.3 px
+
             sheet.addImage(logoId, {
               tl: {
-                col: (cellW - logoW) / 2 / cellW,
-                row: (cellH - logoH) / 2 / cellH,
+                col: 0,
+                row: 0,
               },
               ext: { width: logoW, height: logoH },
-              editAs: 'oneCell',
             });
+            const firstRow = sheet.getRow(1);
+            firstRow.height = 50;
           }
 
           // ----- phone / email -----
           if (phone) {
             sheet.mergeCells('D1:E1');
             const c = sheet.getCell('D1');
-            c.value = phone;
+            c.value = { text: phone, hyperlink: 'https://wa.me/+79254865444' };
             c.alignment = { horizontal: 'center', vertical: 'middle' };
             c.font = { size: 11, bold: true };
           }
           if (email) {
             sheet.mergeCells('D2:E2');
             const c = sheet.getCell('D2');
-            c.value = email;
+            c.value = { text: email, hyperlink: `mailto:${email}` };
             c.alignment = { horizontal: 'center', vertical: 'middle' };
             c.font = { size: 10 };
+            const secondRow = sheet.getRow(2);
+            secondRow.height = 35;
           }
 
-          // ----- header row 4 -----
-          const headerRow = sheet.getRow(4);
+          // ----- header row 3 -----
+          const headerRow = sheet.getRow(3);
           headerRow.values = [
-            'Наименование товара',
-            'Артикул товара',
-            'Цена наличными',
-            'Минимальный заказ',
-            'Изображение',
+            'Фото',
+            'Артикул',
+            'Наименование (ссылка)',
+            'Характеристики',
+            'Опт. цена (Нал.)',
+            'Опт. цена (Рас.cче.)',
+            'Квант (кор.)',
+            'Заказ (коробок)',
+            'Сумма заказа (Нал)',
+            'Сумма заказа (Рас.cче.)',
           ];
           headerRow.alignment = {
             vertical: 'middle',
@@ -250,57 +299,13 @@ const handleProductDownload = (
           headerRow.font = { bold: true };
 
           // ----- data rows -----
-          const CHARS_PER_LINE = 72;
-          const LINE_HEIGHT = 15;
-          const IMG_SIZE = 100;
 
-          let currentRow = 5;
+          const IMG_SIZE = 150;
+
+          let currentRow = 4;
           for (const r of normalizedRows) {
             const row = sheet.getRow(currentRow);
-            const nameStr = r.product.name ?? '';
-
-            const nameCell = row.getCell(1);
-            nameCell.value = { text: nameStr, hyperlink: r.productUrl };
-            nameCell.font = {
-              color: { argb: 'FF0563C1' },
-              underline: true,
-            };
-            nameCell.alignment = {
-              vertical: 'middle',
-              horizontal: 'center',
-              wrapText: true,
-            };
-
-            const articalCell = row.getCell(2);
-            articalCell.value = r.artical ?? '';
-            articalCell.alignment = {
-              vertical: 'middle',
-              horizontal: 'center',
-              wrapText: true,
-            };
-
-            const priceCell = row.getCell(3);
-            priceCell.value = r.price ?? '';
-            priceCell.alignment = {
-              vertical: 'middle',
-              horizontal: 'center',
-              wrapText: true,
-            };
-
-            const minCell = row.getCell(4);
-            minCell.value = r.minimumAllowed ?? '';
-            minCell.alignment = {
-              vertical: 'middle',
-              horizontal: 'center',
-              wrapText: true,
-            };
-
-            const lines = Math.max(
-              1,
-              Math.ceil(nameStr.length / CHARS_PER_LINE),
-            );
-            row.height = Math.max(80, lines * LINE_HEIGHT + 12);
-
+            // images
             if (r.imageUrl) {
               try {
                 const imgResp = await fetch(r.imageUrl);
@@ -310,7 +315,7 @@ const handleProductDownload = (
                   extension: 'jpeg',
                 });
                 sheet.addImage(imgId, {
-                  tl: { col: 4, row: currentRow - 1 },
+                  tl: { col: 0, row: currentRow - 1 },
                   ext: { width: IMG_SIZE, height: IMG_SIZE },
                   editAs: 'oneCell',
                 });
@@ -319,8 +324,158 @@ const handleProductDownload = (
               }
               advance(); // ← real async step, React can repaint here
             }
+            // Артикул
+            const articalCell = row.getCell(2);
+            articalCell.value = r.artical ?? '';
+            articalCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+            // name
+            const nameStr = r.product.name ?? '';
+            const nameCell = row.getCell(3);
+            nameCell.value = { text: nameStr, hyperlink: r.productUrl };
+            nameCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+            //  specs
+            const specsCell = row.getCell(4);
+            specsCell.value = r.specs;
+            specsCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+            // price
+            const priceCell = row.getCell(5);
+            priceCell.value = r.priceNum ?? 'N/A';
+            if (r.priceNum !== null) priceCell.numFmt = '#,##0 "₽"';
+            priceCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+
+            // price via bank transfer
+            const priceBankTCell = row.getCell(6);
+            priceBankTCell.value = r.priceViaBankTNum ?? 'N/A';
+            if (r.priceViaBankTNum !== null)
+              priceBankTCell.numFmt = '#,##0.00 "₽"';
+            priceBankTCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+            // min allowed order
+            const minCell = row.getCell(7);
+            minCell.value = r.minimumAllowedNum;
+            minCell.numFmt = '#,##0 "штук"';
+            minCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+            // Column 8 (H): Buyer Input (Boxes)
+            const inputCell = row.getCell(8);
+            inputCell.value = 0;
+            inputCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+            inputCell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFFFF9DB' },
+            };
+            // Column 9 (I): Total Sum Cash (E * G * H)
+            const totalSumCell = row.getCell(9);
+            totalSumCell.value = {
+              formula: `IFERROR(E${currentRow}*G${currentRow}*H${currentRow}, 0)`,
+            };
+            totalSumCell.numFmt = '#,##0 "₽"';
+            totalSumCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+
+            // Column 10 (J): Total Sum Bank Transfer (F * G * H)
+            const totalSumBTCell = row.getCell(10);
+            totalSumBTCell.value = {
+              formula: `IFERROR(F${currentRow}*G${currentRow}*H${currentRow}, 0)`,
+            };
+            totalSumBTCell.numFmt = '#,##0.00 "₽"';
+            totalSumBTCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+              wrapText: true,
+            };
+
+            row.height = 130;
 
             currentRow++;
+          }
+
+          const lastDataRow = currentRow - 1;
+
+          if (lastDataRow >= 4) {
+            // const totalRow = sheet.getRow(currentRow);
+            // totalRow.height = 32;
+
+            // Label in Column H ("Заказ (коробок)") right next to the totals
+            const labelCell = sheet.getCell('G2');
+            labelCell.value = 'Итого заказ:';
+            labelCell.font = { bold: true, size: 11 };
+            labelCell.alignment = { vertical: 'middle', horizontal: 'right' };
+
+            // Column H (8) Grand total boxes
+            const totalBoxs = sheet.getCell('H2');
+            totalBoxs.value = { formula: `SUM(H4:H${lastDataRow})` };
+            totalBoxs.numFmt = '#,##0 "кор."';
+            totalBoxs.font = { bold: true, size: 11 };
+            totalBoxs.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+            };
+            totalBoxs.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFF2F2F2' },
+            };
+
+            // Column I (9): Grand Total Cash
+            const totalCashCell = sheet.getCell('I2');
+            totalCashCell.value = { formula: `SUM(I4:I${lastDataRow})` };
+            totalCashCell.numFmt = '#,##0 "₽"';
+            totalCashCell.font = { bold: true, size: 11 };
+            totalCashCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+            };
+            totalCashCell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFF2F2F2' },
+            };
+
+            // Column J (10): Grand Total Bank Transfer
+            const totalBTCell = sheet.getCell('J2');
+            totalBTCell.value = { formula: `SUM(J4:J${lastDataRow})` };
+            totalBTCell.numFmt = '#,##0.00 "₽"';
+            totalBTCell.font = { bold: true, size: 11 };
+            totalBTCell.alignment = {
+              vertical: 'middle',
+              horizontal: 'center',
+            };
+            totalBTCell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFF2F2F2' },
+            };
           }
 
           // ----- finalize -----
@@ -350,13 +505,18 @@ const handleProductDownload = (
             );
           }
 
+          // ----- 1. Force A4 LANDSCAPE in mm, independent of the `orientation` flag -----
           const doc = new JsPDF({
             orientation: 'landscape',
             unit: 'mm',
-            format: 'a4',
+            format: [297, 210], // ← hard A4 landscape; overrides any default
           });
 
-          // unique image URLs are what PDF actually fetches (deduped)
+          const pageWidth = doc.internal.pageSize.getWidth(); // 297
+          const pageHeight = doc.internal.pageSize.getHeight(); // 210
+          const sideMargin = 8;
+
+          // ----- progress -----
           const uniqueImageUrls = Array.from(
             new Set(
               normalizedRows
@@ -364,7 +524,7 @@ const handleProductDownload = (
                 .filter((u): u is string => Boolean(u)),
             ),
           );
-          const totalSteps = uniqueImageUrls.length + 2; // +1 font, +1 save
+          const totalSteps = uniqueImageUrls.length + 2; // +font +save
           let doneSteps = 0;
           const advance = () => {
             doneSteps++;
@@ -373,7 +533,7 @@ const handleProductDownload = (
             );
           };
 
-          // ----- font -----
+          // ----- 2. Font -----
           let fontLoaded = false;
           try {
             await registerPdfFont(
@@ -399,24 +559,32 @@ const handleProductDownload = (
           }
           advance();
 
-          const pageWidth = doc.internal.pageSize.getWidth();
-
-          // ----- logo -----
+          // ----- 3. Logo + header -----
           if (logo) {
             const logoW = 40;
             const logoH = (logoW * LOGO_SRC_H) / LOGO_SRC_W;
             doc.addImage(logo.dataUrl, 'PNG', 10, 8, logoW, logoH);
           }
-
           if (phone) doc.text(phone, pageWidth - 10, 14, { align: 'right' });
           if (email) doc.text(email, pageWidth - 10, 20, { align: 'right' });
 
-          // ----- preload images (each fetch ticks progress) -----
+          // ----- 4. Preload images (with validation) -----
           const imageDataMap = new Map<string, string | null>();
           for (const url of uniqueImageUrls) {
             try {
               const resp = await fetch(url);
+              if (!resp.ok) {
+                imageDataMap.set(url, null);
+                advance();
+                continue;
+              }
               const blob = await resp.blob();
+              if (!blob.type.startsWith('image/')) {
+                // Some servers return HTML error pages — reject them
+                imageDataMap.set(url, null);
+                advance();
+                continue;
+              }
               imageDataMap.set(url, await blobToDataUrl(blob));
             } catch {
               imageDataMap.set(url, null);
@@ -424,38 +592,60 @@ const handleProductDownload = (
             advance();
           }
 
+          // ----- 5. Body data -----
           const body = normalizedRows.map((r) => ({
-            name: r.product.name ?? '',
             artical: r.artical,
-            price: r.price,
-            minimumAllowed: r.minimumAllowed,
+            name: r.product.name ?? '',
+            specs: r.specs,
+            price: formatCurrency(r.priceNum, 0),
+            priceViaBankT: formatCurrency(r.priceViaBankTNum, 2),
+            minimumAllowed:
+              typeof r.minimumAllowedNum === 'number'
+                ? `${r.minimumAllowedNum.toLocaleString('ru-RU')} штук`
+                : 'N/A',
             url: r.productUrl,
             imageUrl: r.imageUrl,
           }));
 
+          // ----- 6. Table -----
+          // Column widths sum to 226 mm (fits landscape 281 mm with 8 mm margins).
           autoTable(doc, {
-            startY: 30,
+            startY: 32,
+            margin: {
+              top: 32,
+              right: sideMargin,
+              bottom: sideMargin,
+              left: sideMargin,
+            },
+            showHead: 'everyPage',
+            rowPageBreak: 'avoid',
             head: [
               [
-                'Наименование товара',
-                'Артикул товара',
-                'Цена',
-                'Минимальный заказ',
-                'Изображение',
+                'Фото',
+                'Артикул',
+                'Наименование (ссылка)',
+                'Характеристики',
+                'Опт. цена (Нал.)',
+                'Опт. цена (Рас.сче.)',
+                'Квант (кор.)',
               ],
             ],
             body: body.map((b) => [
-              b.name,
+              '', // image column — drawn via didDrawCell
               b.artical,
+              b.name,
+              b.specs,
               b.price,
+              b.priceViaBankT,
               b.minimumAllowed,
-              '',
             ]),
             styles: {
               font: fontLoaded ? PDF_FONT_NAME : 'helvetica',
               fontSize: 8,
               cellPadding: 2,
               valign: 'middle',
+              halign: 'center',
+              overflow: 'linebreak',
             },
             headStyles: {
               font: fontLoaded ? PDF_FONT_NAME : 'helvetica',
@@ -463,17 +653,21 @@ const handleProductDownload = (
               fillColor: [40, 40, 40],
               textColor: 255,
               halign: 'center',
+              valign: 'middle',
             },
-            bodyStyles: { minCellHeight: 24, valign: 'middle' },
+            bodyStyles: { minCellHeight: 32, valign: 'middle' },
             columnStyles: {
-              0: { cellWidth: 120, halign: 'center' },
-              1: { cellWidth: 30, halign: 'center' },
-              2: { cellWidth: 25, halign: 'center' },
-              3: { cellWidth: 35, halign: 'center' },
-              4: { cellWidth: 25, halign: 'center' },
+              0: { cellWidth: 40, halign: 'center' }, // Фото (user)
+              1: { cellWidth: 22, halign: 'center' }, // Артикул
+              2: { cellWidth: 45, halign: 'center' }, // Наименование (user)
+              3: { cellWidth: 45, halign: 'left' }, // Характеристики (user)
+              4: { cellWidth: 24, halign: 'right' }, // Цена (Нал.)
+              5: { cellWidth: 26, halign: 'right' }, // Цена (Рас.сче.)
+              6: { cellWidth: 24, halign: 'center' }, // Квант
             },
             didParseCell: (data) => {
-              if (data.section === 'body' && data.column.index === 0) {
+              if (data.section !== 'body') return;
+              if (data.column.index === 2) {
                 data.cell.styles.textColor = [5, 99, 193];
               }
             },
@@ -482,7 +676,8 @@ const handleProductDownload = (
               const row = body[data.row.index];
               if (!row) return;
 
-              if (data.column.index === 0 && row.url) {
+              // Clickable name → product page
+              if (data.column.index === 2 && row.url) {
                 doc.link(
                   data.cell.x,
                   data.cell.y,
@@ -492,23 +687,33 @@ const handleProductDownload = (
                 );
               }
 
-              if (data.column.index === 4 && row.imageUrl) {
+              // Image cell — guarded, clipped, centered
+              if (data.column.index === 0) {
+                if (!row.imageUrl) return;
                 const dataUrl = imageDataMap.get(row.imageUrl);
-                if (dataUrl) {
+                if (!dataUrl) return; // fetch failed / not an image → leave blank
+
+                const cw = Number(data.cell.width);
+                const ch = Number(data.cell.height);
+                if (!cw || !ch || cw <= 4 || ch <= 4) return; // safety guard
+
+                const size = Math.min(cw - 4, ch - 4, 22);
+                if (size < 8) return; // too small to be useful
+
+                const x = data.cell.x + (cw - size) / 2;
+                const y = data.cell.y + (ch - size) / 2;
+
+                try {
                   const fmt = dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
-                  doc.addImage(
-                    dataUrl,
-                    fmt,
-                    data.cell.x + 2,
-                    data.cell.y + 2,
-                    20,
-                    20,
-                  );
+                  doc.addImage(dataUrl, fmt, x, y, size, size);
+                } catch (e) {
+                  console.warn('addImage failed for', row.imageUrl, e);
                 }
               }
             },
           });
 
+          // ----- 7. Save -----
           doc.save(
             `${categoryName} прайс-лист NBHOZ ${
               new Date().toISOString().split('T')[0]

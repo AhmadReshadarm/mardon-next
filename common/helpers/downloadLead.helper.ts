@@ -79,12 +79,14 @@ export const buildDownloadLeadDTO = (args: {
   city: string;
   format: DownloadFormat;
   sourcePage?: string;
+  requestedData: string;
 }): DownloadRequestDTO => ({
   phone: normalizePhone(args.phone),
   city: args.city,
   // Enum values at runtime are exactly these string literals — the cast is safe.
   format: args.format as unknown as EnumDownloadRequestDTOFormat,
   sourcePage: args.sourcePage ?? window.location.pathname,
+  requestedData: args.requestedData,
   referrer: document.referrer || undefined,
   deviceType: detectDeviceType() as unknown as EnumDownloadRequestDTODeviceType,
 });

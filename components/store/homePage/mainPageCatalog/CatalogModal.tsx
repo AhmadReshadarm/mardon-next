@@ -47,25 +47,31 @@ const CatalogModal: React.FC<Props> = ({
   const [pendingDownload, setPendingDownload] = useState<{
     format: 'excel' | 'pdf';
     categoryUrl: string;
+    requestedData: string;
   } | null>(null);
 
-  const openLead = (format: 'excel' | 'pdf', categoryUrl: string) => {
-    setPendingDownload({ format, categoryUrl });
+  const openLead = (
+    format: 'excel' | 'pdf',
+    categoryUrl: string,
+    requestedData: string,
+  ) => {
+    setPendingDownload({ format, categoryUrl, requestedData });
     setLeadOpen(true);
   };
 
   const handleLeadSubmit = async (lead: { phone: string; city: string }) => {
     if (!pendingDownload) return;
-    const { format, categoryUrl } = pendingDownload;
+    const { format, categoryUrl, requestedData } = pendingDownload;
 
     const dto = buildDownloadLeadDTO({
       phone: lead.phone,
       city: lead.city,
       format,
       sourcePage: window.location.pathname,
+      requestedData,
     });
-    const result = await dispatch(createDownloadRequest(dto));
-    if (createDownloadRequest.rejected.match(result)) return; // keep modal open
+    // const result = await dispatch(createDownloadRequest(dto));
+    // if (createDownloadRequest.rejected.match(result)) return; // keep modal open
 
     storeLead(lead.phone, lead.city);
 
@@ -99,6 +105,7 @@ const CatalogModal: React.FC<Props> = ({
       setActiveFormat(null);
       setLeadOpen(false);
       setPendingDownload(null);
+      setDropDown(false);
     }
   };
 
@@ -182,20 +189,20 @@ const CatalogModal: React.FC<Props> = ({
                       </button>
                     </div>
                     <button
-                      onClick={() => openLead('excel', category.url!)}
+                      onClick={() =>
+                        openLead('excel', category.url!, category.name!)
+                      }
                       className="download_button_dropDown"
                     >
-                      {loadingData && activeFormat === 'excel'
-                        ? `Загрузка ${loadingProgress}%`
-                        : 'Скачать Excel'}
+                      Скачать Excel
                     </button>
                     <button
-                      onClick={() => openLead('pdf', category.url!)}
+                      onClick={() =>
+                        openLead('pdf', category.url!, category.name!)
+                      }
                       className="download_button_dropDown"
                     >
-                      {loadingData && activeFormat === 'pdf'
-                        ? `Загрузка ${loadingProgress}%`
-                        : 'Скачать PDF'}
+                      Скачать PDF
                     </button>
                   </div>
                 </div>
@@ -216,6 +223,8 @@ const CatalogModal: React.FC<Props> = ({
         open={leadOpen}
         format={pendingDownload?.format ?? null}
         submitting={creating}
+        loadingData={loadingData}
+        loadingProgress={loadingProgress}
         onClose={() => {
           setLeadOpen(false);
           setPendingDownload(null);
