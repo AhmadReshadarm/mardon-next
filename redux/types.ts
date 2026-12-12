@@ -34,6 +34,7 @@ import {
   Question,
   AddressDTO,
   DownloadRequestResponse,
+  CompressedImageResponse,
 } from 'swagger/services';
 
 type TCategoryState = {
@@ -95,6 +96,9 @@ type TImageState = {
   singleImage?: string;
   paginationLength?: number;
   loading: boolean;
+  compressedList: CompressedImageResponse[];
+  compressedLoading: boolean;
+  compressedSaving: boolean;
 };
 
 type TMultipleImageState = {

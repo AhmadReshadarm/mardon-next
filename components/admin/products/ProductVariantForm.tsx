@@ -183,6 +183,7 @@ const ProductVariant: React.FC<Props> = ({
         />
         <ButtonDevider>
           <Button
+            htmlType="button"
             onClick={() => setOpen(true)}
             icon={<InsertRowLeftOutlined />}
           >

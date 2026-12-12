@@ -18,7 +18,7 @@ import {
   storeLead,
 } from 'common/helpers/downloadLead.helper';
 import { createDownloadRequest } from 'redux/slicers/downloadRequestsSlicer';
-import DownloadLeadModal from 'components/store/DownloadLeadModal';
+import DownloadLeadModal from 'ui-kit/DownloadLeadModal/index';
 
 type Props = {
   categories: CategoryInTree[];
@@ -70,8 +70,8 @@ const CatalogModal: React.FC<Props> = ({
       sourcePage: window.location.pathname,
       requestedData,
     });
-    // const result = await dispatch(createDownloadRequest(dto));
-    // if (createDownloadRequest.rejected.match(result)) return; // keep modal open
+    const result = await dispatch(createDownloadRequest(dto));
+    if (createDownloadRequest.rejected.match(result)) return; // keep modal open
 
     storeLead(lead.phone, lead.city);
 
@@ -193,16 +193,22 @@ const CatalogModal: React.FC<Props> = ({
                         openLead('excel', category.url!, category.name!)
                       }
                       className="download_button_dropDown"
+                      disabled={loadingData}
                     >
-                      Скачать Excel
+                      {loadingData && activeFormat == 'excel'
+                        ? `Загрузка ${loadingProgress}%`
+                        : 'Скачать Excel'}
                     </button>
                     <button
                       onClick={() =>
                         openLead('pdf', category.url!, category.name!)
                       }
                       className="download_button_dropDown"
+                      disabled={loadingData}
                     >
-                      Скачать PDF
+                      {loadingData && activeFormat == 'pdf'
+                        ? `Загрузка ${loadingProgress}%`
+                        : 'Скачать PDF'}
                     </button>
                   </div>
                 </div>
@@ -336,6 +342,10 @@ export const InfoContainer = styled.div`
             }
             &:active {
               transform: scale(1);
+            }
+            &:disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
             }
           }
         }

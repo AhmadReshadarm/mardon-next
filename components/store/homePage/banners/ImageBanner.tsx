@@ -215,6 +215,7 @@ const ImageBanner: React.FC<Props> = ({ slides, base64Image_2, error }) => {
                   className={`${styles.dots_indecator} ${
                     imageIndex == index ? styles.active : ''
                   }`}
+                  key={index}
                 ></span>
               );
             })

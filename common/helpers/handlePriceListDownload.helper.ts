@@ -174,7 +174,7 @@ const handleProductDownload = (
             product,
             variant,
             imageUrl: images[0]
-              ? `https://nbhoz.ru/api/images/compress/${images[0]}?qlty=100&width=1080&height=1080&lossless=false`
+              ? `https://nbhoz.ru/api/images/compress/${images[0]}?qlty=100&width=405&height=405&lossless=true`
               : null,
             productUrl: `https://nbhoz.ru/product/${product.url ?? ''}`,
             artical,
@@ -182,7 +182,7 @@ const handleProductDownload = (
             priceNum: variant.price ? variant.price : 'N/A',
             price: variant.price ? `${variant.price} ₽` : 'N/A',
             priceViaBankTNum: variant.price
-              ? ((variant.price * 112) / 100).toFixed(2)
+              ? Number(((variant.price * 112) / 100).toFixed(2))
               : 'N/A',
             priceViaBankT: variant.price
               ? `${((variant.price * 112) / 100).toFixed(2)} ₽`
@@ -223,7 +223,7 @@ const handleProductDownload = (
             { key: 'name', width: 50 },
             { key: 'specs', width: 30 },
             { key: 'price', width: 14 },
-            { key: 'priceViaBankT', width: 14 },
+            { key: 'priceViaBankT', width: 18 },
             { key: 'minimumAllowed', width: 20 },
             { key: 'orderBoxes', width: 15 },
             { key: 'totalSum', width: 18 },
@@ -361,8 +361,11 @@ const handleProductDownload = (
 
             // price via bank transfer
             const priceBankTCell = row.getCell(6);
-            priceBankTCell.value = r.priceViaBankTNum ?? 'N/A';
-            if (r.priceViaBankTNum !== null)
+            priceBankTCell.value =
+              typeof r.priceViaBankTNum === 'number'
+                ? r.priceViaBankTNum
+                : 'N/A';
+            if (typeof r.priceViaBankTNum === 'number')
               priceBankTCell.numFmt = '#,##0.00 "₽"';
             priceBankTCell.alignment = {
               vertical: 'middle',

@@ -1,6 +1,5 @@
 import { Button, Form, Input, List, Select, Spin, Switch } from 'antd';
 import TextArea from 'antd/lib/input/TextArea';
-import { generateArrayOfNumbers } from 'common/helpers/array.helper';
 import { navigateTo } from 'common/helpers/navigateTo.helper';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';

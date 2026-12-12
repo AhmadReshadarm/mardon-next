@@ -43,7 +43,7 @@ const TagsModal: React.FC<Props> = ({ category, subCategory }) => {
         ? filteredTags.map((tag, index) => {
             return (
               <Link
-                key={`${tags}-${index}`}
+                key={`${tag.url}-${index}`}
                 onClick={handleMenuStateRedux(
                   dispatch,
                   changeCatelogState,
@@ -58,7 +58,7 @@ const TagsModal: React.FC<Props> = ({ category, subCategory }) => {
               </Link>
             );
           })
-        : emptyLoading.map(() => <TagsLoader />)}
+        : emptyLoading.map((key, index) => <TagsLoader key={index} />)}
     </TagsWrapper>
   );
 };

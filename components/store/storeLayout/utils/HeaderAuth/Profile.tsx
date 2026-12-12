@@ -69,6 +69,7 @@ const Profile: React.FC<Props> = ({ user, direction }) => {
                 width={80}
                 height={80}
                 className="user-profile-image"
+                unoptimized
               />
             </span>
           </Link>

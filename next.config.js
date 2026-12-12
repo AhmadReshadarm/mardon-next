@@ -15,6 +15,7 @@ module.exports = {
     ],
     loader: 'custom',
     loaderFile: './common/helpers/imageLoader.helper.ts',
+    qualities: [1, 5, 10, 25, 50, 75, 100],
     deviceSizes: [640, 750, 828, 1080, 1200],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 300, 384],
   },

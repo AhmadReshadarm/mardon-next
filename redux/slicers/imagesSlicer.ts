@@ -8,7 +8,13 @@ import {
   FetchPayload,
   // RequestResponse,
 } from 'redux/types';
-import { Image, ImageService, ImageResponse } from 'swagger/services';
+import {
+  Image,
+  ImageService,
+  ImageResponse,
+  CompressedImageResponse,
+  CompressedImagesResponse,
+} from 'swagger/services';
 import {
   getErrorMassage,
   handleError,
@@ -108,12 +114,65 @@ export const deleteImage = createAsyncThunk<
   },
 );
 
+export const fetchAllCompressed = createAsyncThunk<
+  CompressedImageResponse[],
+  { offset?: string; limit?: string } | undefined,
+  { rejectValue: string }
+>('images/fetchAllCompressed', async function (payload, { rejectWithValue }) {
+  try {
+    const res = await ImageService.getAllCompressedImages({
+      offset: payload?.offset ?? '0',
+      limit: payload?.limit ?? '5000',
+    });
+    return res.rows ?? [];
+  } catch (error: any) {
+    return rejectWithValue(getErrorMassage(error.response?.status));
+  }
+});
+
+export const fetchCompressedByOriginal = createAsyncThunk<
+  { fileName: string; rows: CompressedImageResponse[] },
+  string,
+  { rejectValue: string }
+>(
+  'images/fetchCompressedByOriginal',
+  async function (fileName, { rejectWithValue }) {
+    try {
+      const rows = await ImageService.getCompressedImagesByOriginal({
+        fileName,
+      });
+      return { fileName, rows };
+    } catch (error: any) {
+      return rejectWithValue(getErrorMassage(error.response?.status));
+    }
+  },
+);
+
+export const deleteCompressedImage = createAsyncThunk<
+  { id: string; originalName: string },
+  { id: string; originalName: string },
+  { rejectValue: string }
+>(
+  'images/deleteCompressedImage',
+  async function (payload, { rejectWithValue }) {
+    try {
+      await ImageService.deleteCompressedImage({ id: payload.id });
+      return payload;
+    } catch (error: any) {
+      return rejectWithValue(getErrorMassage(error.response?.status));
+    }
+  },
+);
+
 const initialState: TImageState = {
   imageList: [],
   imageListInDB: [],
   singleImage: '',
   paginationLength: 0,
   loading: false,
+  compressedList: [],
+  compressedLoading: false,
+  compressedSaving: false,
 };
 
 const imageSlicer = createSlice({
@@ -239,6 +298,44 @@ const imageSlicer = createSlice({
         } else {
           openErrorNotification('Ошибка сервера.');
         }
+      })
+      // fetchAllCompressed
+      .addCase(fetchAllCompressed.pending, (state) => {
+        state.compressedLoading = true;
+      })
+      .addCase(fetchAllCompressed.fulfilled, (state, action) => {
+        state.compressedList = action.payload;
+        state.compressedLoading = false;
+      })
+      .addCase(fetchAllCompressed.rejected, (state, action) => {
+        state.compressedLoading = false;
+        handleError(state, action);
+      })
+
+      // fetchCompressedByOriginal — merge into compressedList
+      .addCase(fetchCompressedByOriginal.fulfilled, (state, action) => {
+        const { fileName, rows } = action.payload;
+        // drop old entries for this original, then prepend fresh
+        state.compressedList = [
+          ...state.compressedList.filter((c) => c.originalName !== fileName),
+          ...rows,
+        ];
+      })
+
+      // deleteCompressedImage
+      .addCase(deleteCompressedImage.pending, (state) => {
+        state.compressedSaving = true;
+      })
+      .addCase(deleteCompressedImage.fulfilled, (state, action) => {
+        state.compressedList = state.compressedList.filter(
+          (c) => c.id !== action.payload.id,
+        );
+        state.compressedSaving = false;
+        openSuccessNotification('Сжатая версия удалена');
+      })
+      .addCase(deleteCompressedImage.rejected, (state, action) => {
+        state.compressedSaving = false;
+        handleError(state, action);
       });
   },
 });
