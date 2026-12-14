@@ -19,15 +19,15 @@ import {
 } from 'components/store/catalog/helpers';
 import { pushQueryParams } from 'common/helpers/manageQueryParams.helper';
 import { fetchParentCategories } from 'redux/slicers/store/catalogSlicer';
-import ExcelJs from 'exceljs';
+// import ExcelJs from 'exceljs';
 import Head from 'next/head';
-import IncreaseOrDecreasePrice from 'components/admin/products/increaseOrDecreasePrice';
-import { handleProductDownloadInExcel } from 'components/admin/products/helpers';
-import SetPricesFromJson from 'components/admin/products/SetPricesFromJson';
-import SetMinimumAllowedOrder from 'components/admin/products/SetMinimumAllowedOrder';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { handleProductDownload } from 'common/helpers/handlePriceListDownload.helper';
+// import IncreaseOrDecreasePrice from 'components/admin/products/increaseOrDecreasePrice';
+// import { handleProductDownloadInExcel } from 'components/admin/products/helpers';
+// import SetPricesFromJson from 'components/admin/products/SetPricesFromJson';
+// import SetMinimumAllowedOrder from 'components/admin/products/SetMinimumAllowedOrder';
+// import jsPDF from 'jspdf';
+// import autoTable from 'jspdf-autotable';
+// import { handleProductDownload } from 'common/helpers/handlePriceListDownload.helper';
 
 const ProductsPage = () => {
   const dispatch = useAppDispatch();
@@ -132,15 +132,15 @@ const ProductsPage = () => {
       dispatch,
     }),
   ) as unknown as DataType[];
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [loadingData, setLoadingData] = useState(false);
-  const [{ offset, limit }, setPayload] = useState({
-    offset: '0',
-    limit: '10000',
-  });
-  const [activeFormat, setActiveFormat] = useState<
-    'excel' | 'pdf' | 'price' | null
-  >(null);
+  // const [loadingProgress, setLoadingProgress] = useState(0);
+  // const [loadingData, setLoadingData] = useState(false);
+  // const [{ offset, limit }, setPayload] = useState({
+  //   offset: '0',
+  //   limit: '10000',
+  // });
+  // const [activeFormat, setActiveFormat] = useState<
+  //   'excel' | 'pdf' | 'price' | null
+  // >(null);
 
   return (
     <>
@@ -150,8 +150,8 @@ const ProductsPage = () => {
       <div className={styles.productsHeader}>
         <h1 className={styles.productsHeader__title}>Продукты</h1>
         <HeaderActionBtnWrapper>
-          {/* --------------------------------------- */}
-          {/* Excel */}
+          {/* ---------------------------------------
+         
           <Button
             className={styles.productsHeader__createProductButton}
             type="primary"
@@ -191,7 +191,7 @@ const ProductsPage = () => {
               : 'Скачать Excel'}
           </Button>
 
-          {/* PDF */}
+         
           <Button
             className={styles.productsHeader__createProductButton}
             type="primary"
@@ -230,7 +230,6 @@ const ProductsPage = () => {
               ? `Загрузка ${loadingProgress}%`
               : 'Скачать PDF'}
           </Button>
-          {/* --------------------------------------------- */}
           <div>
             <input
               value={offset}
@@ -269,7 +268,7 @@ const ProductsPage = () => {
             {loadingData && activeFormat === 'price'
               ? `Загрузка ${loadingProgress}%`
               : 'Скачать прайс-лист'}
-          </Button>
+          </Button> */}
           <Button
             className={styles.productsHeader__createProductButton}
             type="primary"
