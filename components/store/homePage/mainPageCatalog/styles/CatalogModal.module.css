@@ -1,0 +1,345 @@
+/* Mobile-first. Breakpoints: 440px (tabletS+), 768px (laptopS+) */
+
+.infoContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  border-radius: 15px;
+  user-select: none;
+}
+
+/* ── Dropdown content layout ────────────────────────────── */
+
+.dropdownContent {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .dropdownContent {
+    gap: 40px;
+  }
+}
+
+.dropdownText {
+  width: 100%;
+  padding: 15px 0 0 0;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .dropdownText {
+    padding: 30px 0 0 80px;
+  }
+}
+
+/* ── Action buttons (mobile: stacked full-width) ────────── */
+
+.buttonWrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  padding: 0 8px;
+}
+
+@media (min-width: 768px) {
+  .buttonWrapper {
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+  }
+}
+
+/* ── Download button ────────────────────────────────────── */
+
+.downloadButtonWrapper {
+  position: relative;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .downloadButtonWrapper {
+    width: auto;
+  }
+}
+
+.downloadButton {
+  width: 100%;
+  min-height: 48px;
+  padding: 14px 20px;
+  border: 1px solid #000;
+  border-radius: 30px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  cursor: pointer;
+  transition: 250ms;
+  box-sizing: border-box;
+}
+
+.downloadButton span {
+  font-size: 0.85rem;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (min-width: 440px) {
+  .downloadButton span {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .downloadButton {
+    width: auto;
+    min-height: unset;
+    padding: 15px 20px;
+    gap: 15px;
+  }
+}
+
+@media (hover: hover) {
+  .downloadButton:hover {
+    background-color: #000;
+    transform: scale(1.02);
+  }
+
+  .downloadButton:hover span {
+    color: #fff;
+  }
+}
+
+.downloadButton:active {
+  transform: scale(1);
+}
+
+/* ── Download dropdown ──────────────────────────────────── */
+
+/* Mobile: relative (pushes content below down — no overlap) */
+.downloadDropdownWrapper {
+  position: relative;
+  margin-top: 10px;
+  width: 100%;
+  padding: 44px 14px 14px;
+  border-radius: 20px;
+  border: 1px solid #e5e2d9;
+  background-color: #fff;
+  box-shadow: 1px 4px 6px 1px #cbcbcb;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  z-index: 10;
+}
+
+/* Desktop: absolute (floats below button) */
+@media (min-width: 768px) {
+  .downloadDropdownWrapper {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: auto;
+    margin-top: 0;
+    width: 225px;
+    min-height: 180px;
+    padding: 15px;
+    border-radius: 30px;
+    align-items: center;
+    gap: 15px;
+  }
+}
+
+.closeButtonParent {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+}
+
+.dropdownCloseButton {
+  width: 25px;
+  height: 25px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: 250ms;
+}
+
+@media (min-width: 768px) {
+  .closeButtonParent {
+    top: -20px;
+    right: -20px;
+  }
+  .dropdownCloseButton {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0px 1px 5px 2px #00000042;
+  }
+  .dropdownCloseButton:hover {
+    width: 31px;
+    height: 31px;
+  }
+  .dropdownCloseButton:active {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.downloadButtonDropdown {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border: 1px solid #000;
+  border-radius: 30px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  background-color: #000;
+  font-size: 0.9rem;
+  color: #fff;
+  cursor: pointer;
+  transition: 250ms;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .downloadButtonDropdown {
+    width: 200px;
+    height: 50px;
+    font-size: 1rem;
+  }
+}
+
+@media (hover: hover) {
+  .downloadButtonDropdown:hover {
+    transform: scale(1.02);
+  }
+}
+
+.downloadButtonDropdown:active {
+  transform: scale(1);
+}
+
+.downloadButtonDropdown:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Go-to-category link/button ─────────────────────────── */
+
+.categoryLink {
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 60px;
+  background-color: #000;
+  border: 1px solid #000;
+  transition: 150ms;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .categoryLink {
+    width: auto;
+    padding: 15px 20px;
+  }
+}
+
+.categoryLink button {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: 100%;
+}
+
+.categoryLink button span {
+  font-family: var(--font-Jost);
+  font-size: 0.85rem;
+  color: #fff;
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+  display: block;
+}
+
+@media (min-width: 440px) {
+  .categoryLink button span {
+    font-size: 1rem;
+  }
+}
+
+@media (hover: hover) {
+  .categoryLink:hover {
+    background-color: #fff;
+    transform: scale(1.01);
+  }
+
+  .categoryLink:hover button span {
+    color: #000;
+  }
+}
+
+.categoryLink:active {
+  transform: scale(1);
+}
+
+/* ── Sub-categories grid ────────────────────────────────── */
+
+.subCategoriesWrapper {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 0 0 15px 0;
+}
+
+@media (min-width: 768px) {
+  .subCategoriesWrapper {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    padding: 0 0 15px 15px;
+  }
+}
+
+.subCategoriesContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.subCategory {
+  transition: 200ms;
+  font-size: 1rem;
+  font-weight: 500;
+  font-family: var(--font-Jost);
+}

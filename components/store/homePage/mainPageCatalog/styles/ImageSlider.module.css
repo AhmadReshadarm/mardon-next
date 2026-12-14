@@ -1,0 +1,33 @@
+/* Mobile-first: slider is hidden below 1024px (shown only on laptopM+) */
+
+.imageSliderWrapper {
+  display: none;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  min-height: 650px;
+  max-height: 650px;
+}
+
+@media (min-width: 1024px) {
+  .imageSliderWrapper {
+    display: block;
+  }
+}
+
+.slider {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 30px;
+}
+
+.sliderSlide {
+  height: 100%;
+  position: absolute;
+  right: 50px;
+  top: 0;
+}
