@@ -13,6 +13,7 @@ import {
   SettingOutlined,
   UserOutlined,
   IdcardOutlined,
+  DownloadOutlined,
 } from '@ant-design/icons';
 import { Page, paths } from 'routes/constants';
 
@@ -41,6 +42,11 @@ export const menueItems: TMenuItem[] = [
       'Подписчики',
       paths[Page.ADMIN_SETTINGS_SUBSCRIBERS],
       <IdcardOutlined />,
+    ),
+    getItem(
+      'Запросы на скачивание',
+      paths[Page.ADMIN_SETTINGS_DOWNLOAD_REQUESTS],
+      <DownloadOutlined />,
     ),
   ]),
 ];
@@ -76,6 +82,7 @@ export const pathWords: PathWords = {
   'settings/users': 'Пользователи',
   'settings/users/create-user': 'Создание пользователь',
   'settings/subscribers': 'Подписчики',
+  'settings/download-requests': 'Запросы на скачивание',
   banners: 'Баннеры',
   'banners/update-banner': 'Обновление баннеров',
 };

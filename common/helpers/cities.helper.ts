@@ -56,24 +56,24 @@ let cache: string[] | null = null;
 
 export const loadCities = async (): Promise<string[]> => {
   if (cache) return cache;
-  try {
-    const resp = await fetch('/data/russian-cities.json');
-    if (resp.ok) {
-      const data = await resp.json();
-      // If the file is the package's format (array of {name}), normalise:
-      const names: string[] = Array.isArray(data)
-        ? data
-            .map((c: any) => (typeof c === 'string' ? c : c?.name))
-            .filter(Boolean)
-        : [];
-      if (names.length) {
-        cache = names;
-        return names;
-      }
-    }
-  } catch {
-    // ignore — fall through to fallback
-  }
+  // try {
+  //   const resp = await fetch('/data/russian-cities.json');
+  //   if (resp.ok) {
+  //     const data = await resp.json();
+  //     // If the file is the package's format (array of {name}), normalise:
+  //     const names: string[] = Array.isArray(data)
+  //       ? data
+  //           .map((c: any) => (typeof c === 'string' ? c : c?.name))
+  //           .filter(Boolean)
+  //       : [];
+  //     if (names.length) {
+  //       cache = names;
+  //       return names;
+  //     }
+  //   }
+  // } catch {
+  //   // ignore — fall through to fallback
+  // }
   cache = FALLBACK_CITIES;
   return FALLBACK_CITIES;
 };

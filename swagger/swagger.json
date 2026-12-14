@@ -3471,6 +3471,22 @@
             "description": "admin-token"
           },
           {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Sorting addresses by property",
+            "default": "userId",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "description": "Ordering results. ASC | DESC",
+            "default": "DESC",
+            "required": false,
+            "type": "string"
+          },
+          {
             "name": "offset",
             "in": "query",
             "required": false,
@@ -3491,6 +3507,109 @@
             "schema": { "$ref": "#/definitions/DownloadRequestsResponse" }
           },
           "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/subscribes/download-requests/{requestId}/calls": {
+      "post": {
+        "tags": ["subscribes"],
+        "summary": "Create a call record for a download request",
+        "operationId": "createDownloadCall",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "type": "string",
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "description": "admin-token"
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/DownloadCallDTO" }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "successful created",
+            "schema": { "$ref": "#/definitions/DownloadCallResponse" }
+          },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Download request not found" }
+        }
+      }
+    },
+    "/subscribes/download-calls/{callId}": {
+      "put": {
+        "tags": ["subscribes"],
+        "summary": "Update a call record",
+        "operationId": "updateDownloadCall",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "type": "string",
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "description": "admin-token"
+          },
+          {
+            "name": "callId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/DownloadCallDTO" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful updated",
+            "schema": { "$ref": "#/definitions/DownloadCallResponse" }
+          },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Call not found" }
+        }
+      },
+      "delete": {
+        "tags": ["subscribes"],
+        "summary": "Delete a call record",
+        "operationId": "deleteDownloadCall",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "type": "string",
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "description": "admin-token"
+          },
+          {
+            "name": "callId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": { "description": "successful operation" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Call not found" }
         }
       }
     },
@@ -7189,8 +7308,13 @@
         "deviceType": { "type": "string" },
         "userAgent": { "type": "string" },
         "ipAddress": { "type": "string" },
+        "requestedData": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "calls": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/DownloadCallResponse" }
+        }
       }
     },
     "DownloadRequestsResponse": {
@@ -7201,6 +7325,41 @@
           "items": { "$ref": "#/definitions/DownloadRequestResponse" }
         },
         "count": { "type": "integer" }
+      }
+    },
+    "DownloadCallResponse": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "downloadRequestId": { "type": "string" },
+        "calledAt": { "type": "string", "format": "date-time" },
+        "pickedUp": { "type": "boolean" },
+        "durationSeconds": { "type": "integer" },
+        "customerResponse": {
+          "type": "string",
+          "enum": ["positive", "negative"],
+          "nullable": true
+        },
+        "note": { "type": "string", "nullable": true },
+        "saleSuccessful": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "DownloadCallDTO": {
+      "type": "object",
+      "required": ["calledAt"],
+      "properties": {
+        "calledAt": { "type": "string", "format": "date-time" },
+        "pickedUp": { "type": "boolean" },
+        "durationSeconds": { "type": "integer" },
+        "customerResponse": {
+          "type": "string",
+          "enum": ["positive", "negative"],
+          "nullable": true
+        },
+        "note": { "type": "string", "nullable": true },
+        "saleSuccessful": { "type": "boolean" }
       }
     },
     "Brand": {

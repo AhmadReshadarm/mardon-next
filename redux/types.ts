@@ -396,8 +396,9 @@ interface TDownloadRequests {
   DownloadRequests: DownloadRequestResponse[];
   DownloadRequest: DownloadRequestResponse | null;
   loading: boolean;
-  saveLoading: boolean;
-  DownloadRequestsLength: number;
+  listLoading: boolean;
+  callSaving: boolean;
+  length: number;
 }
 
 export type {

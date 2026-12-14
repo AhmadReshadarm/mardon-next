@@ -16,7 +16,7 @@ type Props = {
   setHoveredCategory;
 };
 const CatalogModal: React.FC<Props> = ({ setHoveredCategory }) => {
-  const { categories, loading } = useAppSelector<TGlobalState>(
+  const { categories, tags, loading } = useAppSelector<TGlobalState>(
     (state) => state.global,
   );
   const dispatch = useAppDispatch();
@@ -25,8 +25,12 @@ const CatalogModal: React.FC<Props> = ({ setHoveredCategory }) => {
   );
 
   useEffect(() => {
-    dispatch(fetchCategories());
-    dispatch(fetchTags());
+    if (categories.length === 0) {
+      dispatch(fetchCategories());
+    }
+    if (tags.length === 0) {
+      dispatch(fetchTags());
+    }
   }, []);
 
   return (

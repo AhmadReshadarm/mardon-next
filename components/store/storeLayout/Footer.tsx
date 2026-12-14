@@ -16,7 +16,9 @@ import { fetchCategories, fetchTags } from 'redux/slicers/store/globalSlicer';
 import styles from './styles/footer.module.css';
 const Footer = (): JSX.Element => {
   const dispatch = useAppDispatch();
-  const { categories } = useAppSelector<TGlobalState>((state) => state.global);
+  const { categories, loading } = useAppSelector<TGlobalState>(
+    (state) => state.global,
+  );
   const copyRighYear = new Date().getFullYear();
   const [isOpen, setOpen] = useState(false);
   const [showCookiesNotifi, setShowCookiesNotifi] = useState(false);
@@ -34,9 +36,9 @@ const Footer = (): JSX.Element => {
   }, []);
 
   useEffect(() => {
-    if (isInViewport) {
+    if (isInViewport && categories.length === 0) {
       dispatch(fetchCategories());
-      dispatch(fetchTags());
+      // dispatch(fetchTags());
     }
   }, [isInViewport]);
 
@@ -77,18 +79,22 @@ const Footer = (): JSX.Element => {
                         <span title="Каталог" className={styles.columns_header}>
                           Каталог
                         </span>
-                        {categories.map((category, index) => {
-                          return (
-                            <Link
-                              title={category.name}
-                              key={`${category.url}-${index}`}
-                              href={`/catalog?categories=${category.url}`}
-                              prefetch={false}
-                            >
-                              <span>{category.name}</span>
-                            </Link>
-                          );
-                        })}
+                        {categories.length !== 0 && !loading ? (
+                          categories.map((category, index) => {
+                            return (
+                              <Link
+                                title={category.name}
+                                key={`${category.url}-${index}`}
+                                href={`/catalog?categories=${category.url}`}
+                                prefetch={false}
+                              >
+                                <span>{category.name}</span>
+                              </Link>
+                            );
+                          })
+                        ) : (
+                          <></>
+                        )}
                       </nav>
 
                       <div className={styles.footer_columns_wrapper}>

@@ -25,6 +25,7 @@ export enum Page {
   ADMIN_SETTINGS_USERS,
   ADMIN_CREATE_SETTINGS_USERS,
   ADMIN_SETTINGS_SUBSCRIBERS,
+  ADMIN_SETTINGS_DOWNLOAD_REQUESTS,
   ADMIN_BANNERS,
   ADMIN_UPDATE_BANNERS,
 }
@@ -56,6 +57,7 @@ export const paths = {
   [Page.ADMIN_SETTINGS_USERS]: '/admin/settings/users',
   [Page.ADMIN_CREATE_SETTINGS_USERS]: '/admin/settings/users/create-user',
   [Page.ADMIN_SETTINGS_SUBSCRIBERS]: '/admin/settings/subscribers',
+  [Page.ADMIN_SETTINGS_DOWNLOAD_REQUESTS]: '/admin/settings/download-requests',
   [Page.ADMIN_BANNERS]: '/admin/banners',
   [Page.ADMIN_UPDATE_BANNERS]: '/admin/banners/update-banner',
 };

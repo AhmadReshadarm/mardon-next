@@ -73,8 +73,8 @@ const DownloadsPage = () => {
       sourcePage: window.location.pathname,
       requestedData,
     });
-    // const result = await dispatch(createDownloadRequest(dto));
-    // if (createDownloadRequest.rejected.match(result)) return;
+    const result = await dispatch(createDownloadRequest(dto));
+    if (createDownloadRequest.rejected.match(result)) return;
 
     storeLead(lead.phone, lead.city);
 
@@ -115,8 +115,12 @@ const DownloadsPage = () => {
   };
 
   useEffect(() => {
-    dispatch(fetchCategories());
+    if (categories.length === 0) {
+      dispatch(fetchCategories());
+    }
   }, [dispatch]);
+
+  // console.log(categories);
 
   return (
     <>
