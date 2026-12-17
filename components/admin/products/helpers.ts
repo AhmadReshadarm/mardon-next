@@ -785,4 +785,5 @@ export {
   handleCategoryChange,
   uploadImage,
   handleProductDownloadInExcel,
+  validateProductTitle,
 };

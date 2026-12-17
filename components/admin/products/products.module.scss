@@ -1,122 +1,565 @@
-.deleteButtonSpan {
-  padding-left: 5px;
+// .deleteButtonSpan {
+//   padding-left: 5px;
+// }
+
+// .productsHeader {
+//   display: flex;
+//   flex-wrap: wrap;
+
+//   &__title {
+//     font-size: 2rem;
+//     font-weight: 600;
+//     line-height: 2rem;
+//     margin-bottom: 20px;
+//   }
+
+//   &__createProductButton {
+//     margin-right: 0px;
+//     margin-left: auto;
+//     font-size: 0.9rem;
+//   }
+// }
+
+// .spinner {
+//   display: block;
+//   margin-top: 100px;
+// }
+
+// .createProductForm {
+//   &__buttonsStack {
+//     &__submitButton {
+//       margin-right: 10px;
+//     }
+//   }
+// }
+
+// .createProductHeader {
+//   &__title {
+//     font-size: 2rem;
+//     font-weight: 600;
+//     line-height: 2rem;
+//     margin-bottom: 20px;
+//   }
+// }
+
+// .image {
+//   width: 120px;
+//   height: 120px;
+//   background-size: contain;
+//   background-image: center;
+//   background-repeat: no-repeat;
+//   margin-bottom: 5px;
+// }
+
+// .productsTable {
+//   &__contentStyle {
+//     height: 120px;
+//     color: black;
+//     line-height: 80px;
+//     text-align: center;
+//     background: none;
+//   }
+
+//   &__colorBoxStyle {
+//     width: 20px;
+//     height: 20px;
+//     border: solid 1px #dfdfdf;
+//     margin: 1px;
+//     border-radius: 2px;
+//     float: left;
+//   }
+
+//   &__linkName {
+//     cursor: pointer;
+//     -webkit-touch-callout: none;
+//     -webkit-user-select: none;
+//     -khtml-user-select: none;
+//     -moz-user-select: none;
+//     -ms-user-select: none;
+//     user-select: none;
+
+//     &:hover {
+//       font-weight: 600;
+//     }
+//   }
+// }
+
+// .list-item {
+//   &__title {
+//     width: 200px;
+//   }
+// }
+
+// .product-variants {
+//   width: 100%;
+//   padding-bottom: 20px;
+//   display: flex;
+//   flex-direction: column;
+//   align-items: flex-start;
+//   justify-content: center;
+//   row-gap: 20px;
+// }
+
+// .product-variant {
+//   width: 100%;
+//   padding-left: 20px;
+//   position: relative;
+
+//   border: 1px solid;
+//   border-radius: 20px;
+//   padding: 15px;
+
+//   &__title {
+//     margin-bottom: 10px;
+//   }
+
+//   &__remove {
+//     cursor: pointer;
+//     position: absolute;
+//     top: 10px;
+//     right: 10px;
+//   }
+// }
+
+// ────────── Section headings ──────────
+.sectionHeading {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 32px 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #f0f0f0;
+  color: #1a1a1a;
+
+  &:first-of-type {
+    margin-top: 0;
+  }
 }
 
-.productsHeader {
+.subHeading {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 24px 0 12px;
+  color: #1a1a1a;
+}
+
+// ────────── Responsive 2-col grid ──────────
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hintText {
+  color: #666;
+  font-size: 0.875rem;
+  margin-bottom: 12px;
+}
+
+// ────────── Inputs: bigger + bolder text everywhere ──────────
+.createProductForm {
+  :global(.ant-input),
+  :global(.ant-input-number-input),
+  :global(textarea.ant-input) {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  :global(.ant-select-selection-search-input) {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  :global(.ant-select-selection-item) {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  :global(.ant-select-selection-placeholder) {
+    font-size: 15px;
+  }
+
+  &__buttonsStack {
+    :global(.ant-form-item-control-input-content) {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+
+      @media (max-width: 480px) {
+        > * {
+          flex: 1 1 100%;
+        }
+      }
+    }
+  }
+}
+
+.buttonsRow {
   display: flex;
+  gap: 12px;
   flex-wrap: wrap;
 
-  &__title {
-    font-size: 2rem;
-    font-weight: 600;
-    line-height: 2rem;
-    margin-bottom: 20px;
-  }
-
-  &__createProductButton {
-    margin-right: 0px;
-    margin-left: auto;
-    font-size: 0.9rem;
-  }
-}
-
-.spinner {
-  display: block;
-  margin-top: 100px;
-}
-
-.createProductForm {
-  &__buttonsStack {
-    &__submitButton {
-      margin-right: 10px;
+  @media (max-width: 480px) {
+    > * {
+      flex: 1 1 100%;
     }
   }
 }
 
-.createProductHeader {
-  &__title {
-    font-size: 2rem;
+// ────────── Category select: bigger/bolder selected value ──────────
+.categorySelect,
+.tagSelect {
+  :global(.ant-select-selection-item) {
+    font-size: 15px;
     font-weight: 600;
-    line-height: 2rem;
-    margin-bottom: 20px;
+  }
+
+  :global(.ant-select-selection-search-input) {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  :global(.ant-select-selection-placeholder) {
+    font-size: 15px;
   }
 }
 
-.image {
-  width: 120px;
-  height: 120px;
-  background-size: contain;
-  background-image: center;
-  background-repeat: no-repeat;
-  margin-bottom: 5px;
+// ────────── Category DROPDOWN: bigger/bolder tree items ──────────
+.categoryDropdown {
+  :global(.ant-select-tree-title) {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  :global(.ant-select-tree-node-content-wrapper) {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  :global(.ant-select-tree-switcher) {
+    font-size: 14px;
+  }
+
+  :global(.ant-select-tree-node-selected .ant-select-tree-title) {
+    color: #1677ff;
+  }
+
+  :global(.ant-select-tree-treenode) {
+    padding: 4px 0;
+  }
 }
 
-.productsTable {
-  &__contentStyle {
-    height: 120px;
-    color: black;
-    line-height: 80px;
-    text-align: center;
-    background: none;
+// ────────── Tag DROPDOWN: grid of cards (FIXED) ──────────
+// `virtual={false}` means .rc-virtual-list-holder-inner may NOT exist in
+// antd v6 — options go straight into another wrapper. Use :has() to find
+// whichever div is the direct parent of the option items.
+.tagDropdown {
+  :global(.rc-virtual-list-holder-inner),
+  // :global(.ant-select-dropdown-list),
+  :global(div:has(> .ant-select-item-option)) {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 4px;
   }
 
-  &__colorBoxStyle {
-    width: 20px;
-    height: 20px;
-    border: solid 1px #dfdfdf;
-    margin: 1px;
-    border-radius: 2px;
-    float: left;
-  }
-
-  &__linkName {
-    cursor: pointer;
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
+  :global(.ant-select-item-option) {
+    width: 100% !important;
+    min-width: 0;
+    padding: 10px 12px !important;
+    height: auto !important;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+    font-size: 14px;
+    font-weight: 600;
 
     &:hover {
-      font-weight: 600;
+      border-color: #1677ff;
+    }
+  }
+
+  :global(.ant-select-item-option-selected) {
+    border-color: #1677ff;
+    background: #e6f4ff;
+    color: #1677ff;
+  }
+
+  :global(.ant-select-item-option-content) {
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
+  }
+
+  :global(.ant-select-item-option-state) {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  @media (max-width: 768px) {
+    :global(.rc-virtual-list-holder-inner),
+    :global(div:has(> .ant-select-item-option)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 450px) {
+    :global(.rc-virtual-list-holder-inner),
+    :global(div:has(> .ant-select-item-option)) {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
     }
   }
 }
 
+// ────────── Add variant button ──────────
+.addVariantButton {
+  width: 100%;
+  height: 48px;
+  font-size: 1rem;
+  border-style: dashed;
+}
+
+// ────────── Characteristic list row ──────────
 .list-item {
+  display: flex !important;
+  align-items: center;
+  gap: 16px;
+
   &__title {
     width: 200px;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px;
+
+    &__title {
+      width: 100%;
+    }
   }
 }
 
+// ────────── Variants stack with gap ──────────
 .product-variants {
   width: 100%;
-  padding-bottom: 20px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  row-gap: 20px;
+  gap: 20px;
 }
 
 .product-variant {
   width: 100%;
-  padding-left: 20px;
-  position: relative;
+  border: 1px solid #d9d9d9;
+  border-radius: 16px;
+  padding: 20px;
+  background: #fff;
 
-  border: 1px solid;
-  border-radius: 20px;
-  padding: 15px;
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
 
   &__title {
-    margin-bottom: 10px;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
   }
 
   &__remove {
-    cursor: pointer;
-    position: absolute;
-    top: 10px;
-    right: 10px;
+    flex-shrink: 0;
+  }
+}
+
+// ────────── Color DROPDOWN: grid of cards (FIXED) ──────────
+.colorDropdown {
+  :global(.rc-virtual-list-holder-inner),
+  // :global(.ant-select-dropdown-list),
+  :global(div:has(> .ant-select-item-option)) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+    padding: 4px;
+  }
+
+  :global(.ant-select-item-option) {
+    width: 100% !important;
+    min-width: 0;
+    padding: 10px 8px !important;
+    height: auto !important;
+    border: 1px solid #e8e8e8;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color 0.15s, background 0.15s;
+
+    &:hover {
+      border-color: #1677ff;
+    }
+  }
+
+  :global(.ant-select-item-option-selected) {
+    border-color: #1677ff;
+    background: #e6f4ff;
+  }
+
+  :global(.ant-select-item-option-content) {
+    white-space: normal;
+    overflow: visible;
+  }
+}
+
+.colorCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+
+  &__swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #d9d9d9;
+  }
+
+  &__name {
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.2;
+    color: #1a1a1a;
+  }
+
+  &__code {
+    font-size: 10px;
+    color: #888;
+    font-family: monospace;
+  }
+}
+
+// ────────── MODERN CHECKBOX (2× scale of antd's own) ──────────
+.modernCheckbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1a1a1a;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+
+  // The visual square
+  :global(.ant-checkbox) {
+    position: relative !important;
+    width: 32px !important;
+    height: 32px !important;
+    display: inline-block !important;
+    top: 0 !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+  }
+
+  // Hide antd's inner if present (v5 fallback)
+  :global(.ant-checkbox-inner) {
+    display: none !important;
+  }
+
+  // Invisible clickable input overlay
+  :global(.ant-checkbox-input) {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+    cursor: pointer !important;
+    z-index: 2 !important;
+  }
+
+  // Box face — matches antd input style, just 2× bigger
+  :global(.ant-checkbox::before) {
+    content: '' !important;
+    position: absolute !important;
+    inset: 0 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    border: 2px solid #d9d9d9 !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.2s ease, background 0.2s ease,
+      box-shadow 0.2s ease !important;
+    z-index: 0 !important;
+  }
+
+  // Hover — primary blue border, matches antd input focus
+  :global(.ant-checkbox:hover::before) {
+    border-color: #1677ff !important;
+  }
+
+  // Checked — solid primary blue, subtle glow shadow
+  :global(.ant-checkbox:has(.ant-checkbox-input:checked)::before) {
+    background: #1677ff !important;
+    border-color: #1677ff !important;
+    box-shadow: 0 2px 8px rgba(22, 119, 255, 0.25) !important;
+  }
+
+  // Focus ring — antd-style outer glow
+  :global(.ant-checkbox:has(.ant-checkbox-input:focus-visible)::before) {
+    box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.15) !important;
+  }
+
+  // Checkmark (hidden by default)
+  :global(.ant-checkbox::after) {
+    content: '' !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 8px !important;
+    height: 15px !important;
+    border: 2.5px solid #fff !important;
+    border-top: 0 !important;
+    border-left: 0 !important;
+    transform: translate(-50%, -60%) rotate(45deg) !important;
+    opacity: 0 !important;
+    transition: opacity 0.2s ease !important;
+    z-index: 1 !important;
+  }
+
+  // Show checkmark when checked
+  :global(.ant-checkbox:has(.ant-checkbox-input:checked)::after) {
+    opacity: 1 !important;
+  }
+}
+
+// ────────── Full-width checkbox row inside formGrid ──────────
+.fullWidthGridItem {
+  grid-column: span 2;
+
+  @media (max-width: 768px) {
+    grid-column: span 1;
+  }
+}
+
+// ────────── Image upload box ──────────
+.imageUploadBox {
+  border: 1px solid #d9d9d9;
+  border-radius: 12px;
+  padding: 16px;
+
+  &__actions {
+    display: flex;
+    gap: 12px;
+    padding: 16px 0 0;
+    flex-wrap: wrap;
   }
 }
