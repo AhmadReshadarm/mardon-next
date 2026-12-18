@@ -15,9 +15,7 @@ import {
 } from 'redux/slicers/categoriesSlicer';
 import { AppDispatch } from 'redux/store';
 import { Page, paths } from 'routes/constants';
-import { Image, Parameter } from 'swagger/services';
-import { FormInstance } from 'antd';
-import { imageToCheck, valueToCheck } from '../types';
+import { Parameter } from 'swagger/services';
 
 const handleFormSubmit =
   (

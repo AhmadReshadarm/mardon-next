@@ -280,11 +280,11 @@ const handleFormSubmitProduct =
       form[ManageProductFields.Name],
       convertedForm.productVariants,
     );
-    if (titleError) {
-      scrollToField(ManageProductFields.Name);
-      openErrorNotification(titleError);
-      return;
-    }
+    // if (titleError) {
+    //   scrollToField(ManageProductFields.Name);
+    //   openErrorNotification(titleError);
+    //   return;
+    // }
 
     if (hasWhiteSpace(form.url)) {
       scrollToField(ManageProductFields.Url);

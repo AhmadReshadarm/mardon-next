@@ -12,8 +12,6 @@ const sizes = {
 };
 
 export const devices = {
-  // mobileS: `(min-width: ${sizes.mobileS})`,
-  // mobileM: `(min-width: ${sizes.mobileM})`,
   mobileS: `(min-width: ${sizes.mobileES}) and (max-width: ${sizes.mobileS})`,
   mobileM: `(min-width: ${sizes.mobileS}) and (max-width: ${sizes.mobileM})`,
   mobileL: `(min-width: ${sizes.mobileM}) and (max-width: ${sizes.mobileL})`,
@@ -22,7 +20,7 @@ export const devices = {
   laptopS: `(min-width: ${sizes.tabletL}) and (max-width: ${sizes.laptopS})`,
   laptopM: `(min-width: ${sizes.laptopS}) and (max-width: ${sizes.laptopM})`,
   laptopL: `(min-width: ${sizes.laptopM}) and (max-width: ${sizes.laptopL})`,
-  // laptopL: `(min-width: ${sizes.laptopL})`,
+
   desktop: `(min-width: ${sizes.laptopL}) and (max-width: ${sizes.desktop})`,
 };
 

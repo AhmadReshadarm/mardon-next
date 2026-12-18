@@ -1,51 +1,257 @@
-.deleteButtonSpan {
-  padding-left: 5px;
-}
+// .deleteButtonSpan {
+//   padding-left: 5px;
+// }
 
+// .categoriesHeader {
+//   display: flex;
+//   flex-wrap: wrap;
+
+//   &__title {
+//     font-size: 2rem;
+//     // font-weight: 600;
+//     line-height: 2rem;
+//     margin-bottom: 20px;
+//   }
+
+//   &__createCategoryButton {
+//     margin-right: 0px;
+//     margin-left: auto;
+//     font-size: 0.9rem;
+//   }
+// }
+
+// .spinner {
+//   display: block;
+//   margin-top: 100px;
+// }
+
+// .createCategoryForm {
+//   &__buttonsStack {
+//     &__submitButton {
+//       margin-right: 10px;
+//     }
+//   }
+// }
+
+// .createCategoryHeader {
+//   &__title {
+//     font-size: 2rem;
+//     // font-weight: 600;
+//     line-height: 2rem;
+//     margin-bottom: 20px;
+//   }
+// }
+
+// .image {
+//   width: 80px;
+//   height: 80px;
+//   background-size: contain;
+//   background-image: center;
+//   background-repeat: no-repeat;
+// }
+
+// ────────── Page header ──────────
 .categoriesHeader {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+
+  &__titleBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
 
   &__title {
-    font-size: 2rem;
-    // font-weight: 600;
-    line-height: 2rem;
-    margin-bottom: 20px;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0;
+    color: #1a1a1a;
+  }
+
+  &__subtitle {
+    font-size: 0.875rem;
+    color: #666;
+    margin: 0;
   }
 
   &__createCategoryButton {
-    margin-right: 0px;
-    margin-left: auto;
     font-size: 0.9rem;
+    height: 40px;
+    flex-shrink: 0;
   }
 }
 
 .spinner {
   display: block;
-  margin-top: 100px;
+  margin: 100px auto;
 }
 
-.createCategoryForm {
-  &__buttonsStack {
-    &__submitButton {
-      margin-right: 10px;
-    }
+// ────────── Table polish ──────────
+.tableWrapper {
+  :global(.ant-table-thead > tr > th) {
+    background: #fafafa;
+    font-weight: 600;
+    color: #1a1a1a;
+    font-size: 0.875rem;
+  }
+
+  :global(.ant-table-tbody > tr:hover > td) {
+    background: #f5f9ff;
+  }
+
+  :global(.ant-table-cell) {
+    vertical-align: middle;
   }
 }
 
+.image {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+  display: block;
+}
+
+// ────────── Image upload (matches product page) ──────────
+.imageGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+  :global(.ant-upload) {
+    width: 100%;
+  }
+}
+
+.imageTile {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid #d9d9d9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fafafa;
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s ease, background 0.15s ease;
+    z-index: 2;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+  }
+
+  &:hover &__remove,
+  &:focus-within &__remove {
+    opacity: 1;
+  }
+}
+
+.imageUploadCell {
+  aspect-ratio: 1;
+  width: 100%;
+  border: 1px dashed #d9d9d9;
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #666;
+  font-size: 12px;
+  padding: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: #1677ff;
+    color: #1677ff;
+  }
+
+  :global(.anticon) {
+    font-size: 20px;
+  }
+}
+
+.imageUploadHint {
+  color: #c0392b;
+  font-size: 0.75rem;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.imageFieldActions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+// ────────── Category form ──────────
 .createCategoryHeader {
   &__title {
     font-size: 2rem;
-    // font-weight: 600;
+    font-weight: 600;
     line-height: 2rem;
     margin-bottom: 20px;
   }
 }
 
-.image {
-  width: 80px;
-  height: 80px;
-  background-size: contain;
-  background-image: center;
-  background-repeat: no-repeat;
+.sectionHeading {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 24px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #f0f0f0;
+  color: #1a1a1a;
+}
+
+.createCategoryForm {
+  &__buttonsStack {
+    :global(.ant-form-item-control-input-content) {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+
+      @media (max-width: 480px) {
+        > * {
+          flex: 1 1 100%;
+        }
+      }
+    }
+  }
 }
