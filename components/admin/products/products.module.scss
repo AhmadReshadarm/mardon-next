@@ -563,3 +563,112 @@
     flex-wrap: wrap;
   }
 }
+
+// ────────── Image grid (with drag-to-reorder) ──────────
+.imageGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  :global(.ant-upload) {
+    width: 100%;
+  }
+}
+
+.imageTile {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid #d9d9d9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fafafa;
+  cursor: grab;
+  touch-action: none; // let dnd-kit own the gesture on touch devices
+  user-select: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: #1677ff;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    // The whole tile drags; the <img> shouldn't hijack the pointer
+    pointer-events: none;
+    user-select: none;
+  }
+
+  &__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 24px;
+  }
+
+  &__remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s ease, background 0.15s ease;
+    z-index: 2;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.85);
+    }
+  }
+
+  &:hover &__remove,
+  &:focus-within &__remove {
+    opacity: 1;
+  }
+}
+
+.imageUploadCell {
+  aspect-ratio: 1;
+  width: 100%;
+  border: 1px dashed #d9d9d9;
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #666;
+  font-size: 12px;
+  padding: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    border-color: #1677ff;
+    color: #1677ff;
+  }
+
+  :global(.anticon) {
+    font-size: 20px;
+  }
+}

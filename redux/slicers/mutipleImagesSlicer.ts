@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { axiosInstance } from 'common/axios.instance';
 import { openSuccessNotification } from 'common/helpers/openSuccessNotidication.helper';
 import { PayloadCreateImage, TMultipleImageState } from 'redux/types';
@@ -88,6 +88,25 @@ const multipleImagesSlicer = createSlice({
     clearImageListForVariant(state, action) {
       delete state.imagesMap[action.payload];
     },
+    reorderImageList: (
+      state,
+      action: PayloadAction<{ index: number; from: number; to: number }>,
+    ) => {
+      const { index, from, to } = action.payload;
+      const list = state.imagesMap[index];
+      if (!list) return;
+      if (
+        from < 0 ||
+        to < 0 ||
+        from >= list.length ||
+        to >= list.length ||
+        from === to
+      ) {
+        return;
+      }
+      const [moved] = list.splice(from, 1);
+      list.splice(to, 0, moved);
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -112,6 +131,7 @@ export const {
   removeImageFromList,
   clearImageList,
   clearImageListForVariant,
+  reorderImageList,
 } = multipleImagesSlicer.actions;
 
 export default multipleImagesSlicer.reducer;

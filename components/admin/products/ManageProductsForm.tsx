@@ -570,7 +570,7 @@ const ManageProductForm = ({
           <h3 className={styles.sectionHeading}>Основная информация</h3>
 
           <div className={styles.formGrid}>
-            {/* <FormItem
+            <FormItem
               option={ManageProductFields.Name}
               children={
                 <Input
@@ -579,8 +579,8 @@ const ManageProductForm = ({
                   aria-label="Название товара"
                 />
               }
-            /> */}
-            <FormItem
+            />
+            {/* <FormItem
               option={ManageProductFields.Name}
               tooltip={
                 <div style={{ maxWidth: 340, lineHeight: 1.6 }}>
@@ -630,7 +630,7 @@ const ManageProductForm = ({
                   aria-label="Название товара"
                 />
               }
-            />
+            /> */}
             <FormItem
               option={ManageProductFields.Url}
               children={
@@ -661,9 +661,9 @@ const ManageProductForm = ({
               <TextArea
                 required
                 rows={4}
-                placeholder="Введите краткое описание (не более 350 символов)"
+                placeholder="Введите краткое описание (не более 600 символов)"
                 aria-label="Краткое описание"
-                maxLength={350}
+                maxLength={600}
                 showCount
               />
             }

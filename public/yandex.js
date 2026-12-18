@@ -19,14 +19,26 @@
     a.parentNode.insertBefore(k, a);
 })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
 
+// ym(96632717, 'init', {
+//   clickmap: true,
+//   trackLinks: true,
+//   // ecommerce: true,
+//   webvisor: true,
+//   accurateTrackBounce: true,
+//   childIframe: true,
+//   trackHash: true,
+//   triggerEvent: true,
+//   // ecommerce: 'dataLayer',
+// });
+// ======================================
+//         👆 Old tracking code 👆
+// ======================================
+
 ym(96632717, 'init', {
-  clickmap: true,
-  trackLinks: true,
-  // ecommerce: true,
   webvisor: true,
+  clickmap: true,
+  referrer: document.referrer,
+  url: location.href,
   accurateTrackBounce: true,
-  childIframe: true,
-  trackHash: true,
-  triggerEvent: true,
-  ecommerce: 'dataLayer',
+  trackLinks: true,
 });

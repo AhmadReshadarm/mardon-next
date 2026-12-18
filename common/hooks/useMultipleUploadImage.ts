@@ -5,6 +5,7 @@ import {
   createImage,
   removeImageFromList,
   setDefaultImageList,
+  reorderImageList,
 } from 'redux/slicers/mutipleImagesSlicer';
 import { Form } from 'antd';
 
@@ -137,9 +138,15 @@ export function useMultipleUploadImage(index: number | undefined): any {
     dispatch(removeImageFromList({ name: options.name, index }));
   };
 
+  const reorderImages = (from: number, to: number) => {
+    if (index === undefined) return;
+    dispatch(reorderImageList({ index, from, to }));
+  };
+
   return {
     uploadImage,
     progress,
     handleRemoveImage,
+    reorderImages,
   };
 }
